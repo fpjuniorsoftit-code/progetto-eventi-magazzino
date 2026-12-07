@@ -36,3 +36,17 @@
 .riga-evento-imminente > td {
     background-color: #fff3cd !important;
 }
+
+/*CSS PER IN E OUT*/
+.IN {
+    color: #b6ff00;
+    font-weight: bold;
+    font-size: 20px;
+    text-shadow: -1px -1px 0 #084c32, 1px -1px 0 #084c32, -1px 1px 0 #084c32, 1px 1px 0 #084c32; /*da un contorno per migliorare visibilità*/
+}
+.OUT {
+    color: #ff0000;
+    font-weight: bold;
+    font-size: 20px;
+    text-shadow: -1px -1px 0 #084c32, 1px -1px 0 #084c32, -1px 1px 0 #084c32, 1px 1px 0 #084c32; /*da un contorno per migliorare visibilità*/
+}

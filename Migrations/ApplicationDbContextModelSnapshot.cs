@@ -57,6 +57,11 @@ namespace GestionEventiMagazzino.Migrations
                     b.Property<DateTime>("timeStamp")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("tipoMovimento")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("varchar(3)");
+
                     b.Property<string>("username")
                         .IsRequired()
                         .HasMaxLength(50)

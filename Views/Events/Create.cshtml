@@ -191,6 +191,19 @@
                                     <span asp-validation-for="Note" class="text-danger"></span>
                                 </div>
 
+                                <div class="row">
+                                    <div class="col-md-5 mb-4">
+                                        <label asp-for="TipoMovimento" class="form-label"></label>
+                                        <select asp-for="TipoMovimento" class="form-select" required>
+                                        <option value="">Seleziona...</option>
+                                        <option value="IN">IN</option>
+                                        <option value="OUT">OUT</option>
+                                    </select>
+                                    </div>
+
+
+                                </div>
+
                                 <div class="col-md-5 mb-4">
                                     <label asp-for="Stato" class="form-label"></label>
                                     <select asp-for="Stato"

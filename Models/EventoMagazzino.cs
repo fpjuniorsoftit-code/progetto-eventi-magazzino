@@ -1,5 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations; //serve per vincoli tipo required
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Reflection.Metadata; //serve per vincoli tipo foreign key e tipo colonna
 
 namespace GestionEventiMagazzino.Models
 {
@@ -41,6 +42,11 @@ namespace GestionEventiMagazzino.Models
 
         [ForeignKey("stato")]
         public StatoEvento statoDettaglio { get; set; }
+
+        [Required]
+        [StringLength(3)]
+        [Column(TypeName = "varchar(3)")]
+        public string tipoMovimento { get; set; } //get e set servono ad EF per mappare i campi del db
 
     }
 }

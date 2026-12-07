@@ -35,5 +35,9 @@ namespace GestionEventiMagazzino.ViewModels
         [Display(Name = "Stato")]
         public string Stato { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Seleziona un tipo di movimento.")]
+        [Display(Name = "Tipo di movimento")]
+        public string TipoMovimento { get; set; } = string.Empty; //IN-OUT
+
     }
 }

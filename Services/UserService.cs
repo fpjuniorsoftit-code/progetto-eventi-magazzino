@@ -76,7 +76,7 @@ namespace GestionEventiMagazzino.Services
             if (string.IsNullOrWhiteSpace(email))
                 throw new ArgumentException("Email obbligatoria.");
 
-            if (note.Length > 255)
+            if (note?.Length > 255) //il codice tentava comunque di leggere la lunghezza della nota nonostante in fase di creazione utente veniva lasciata vuota
                 throw new ArgumentException("La nota non può superare i 255 caratteri.");
 
             // Controllo username già esistente

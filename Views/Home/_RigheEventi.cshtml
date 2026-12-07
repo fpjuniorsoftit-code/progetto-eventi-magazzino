@@ -38,6 +38,20 @@
 
             <tr class="@classeRiga">
                 <td>@evento.evento</td>
+                <td>@{
+                        string classeTipoMovimento = evento.tipoMovimento switch
+                        {
+
+
+                            "IN" => "IN",
+                            "OUT" => "OUT",
+                            _ => "" //se il campo è vuoto
+                        };
+                   }
+                   <span class="@classeTipoMovimento">
+                   @evento.tipoMovimento
+                    </span>
+               </td>
                 <td>@evento.dataEvento.ToString("dd/MM/yyyy")</td>
                 <td>@evento.oraInizio.ToString("HH:mm")</td>
                 <td>@evento.oraFine.ToString("HH:mm")</td>

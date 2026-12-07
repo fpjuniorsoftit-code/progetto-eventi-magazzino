@@ -48,7 +48,7 @@ builder.Services.AddAuthentication(
 
         options.Cookie.Name = "GestionEventiMagazzino.Auth";
         options.Cookie.HttpOnly = true;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always; // se al posto di Awlays metto None il cookie non sarà sicuro e l'app potrà girare su http
         options.Cookie.SameSite = SameSiteMode.Lax;
 
         options.ExpireTimeSpan = TimeSpan.FromHours(12);
@@ -89,14 +89,14 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// pipeline HTTP
+//pipeline HTTP
 if (!app.Environment.IsDevelopment())
 {
-    
-    app.UseHsts();
+
+    app.UseHsts(); //OBBLIGA L'APP A USARE HTTPS
 }
 
-app.UseHttpsRedirection();
+app.UseHttpsRedirection(); //QUESTO OBBLIGA L'APP A USARE IL PROTOCCOLLO HTTPS
 app.UseRouting();
 app.UseAuthentication(); //grazie a questo metodo asp.net identifica l'utente tramite cookie
 app.UseAuthorization();

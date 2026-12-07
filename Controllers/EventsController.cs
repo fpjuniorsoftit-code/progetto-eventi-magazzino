@@ -54,6 +54,7 @@ namespace GestionEventiMagazzino.Controllers
                     evento: model.Evento,
                     stato: model.Stato,
                     note: model.Note,
+                    tipoMovimento: model.TipoMovimento,//IN-OUT
                     altriOperatori: model.AltriOperatori
                 );
 
@@ -120,6 +121,7 @@ namespace GestionEventiMagazzino.Controllers
                 Evento = evento.evento,
                 Stato = evento.stato,
                 Note = evento.note,
+                TipoMovimento = evento.tipoMovimento,//IN-OUT
                 AltriOperatori = evento.altriOperatori
             };
 
@@ -153,6 +155,7 @@ namespace GestionEventiMagazzino.Controllers
                     evento: model.Evento,
                     stato: model.Stato,
                     note: model.Note,
+                    tipoMovimento: model.TipoMovimento,//IN-OUT
                     altriOperatori: model.AltriOperatori
                 );
 

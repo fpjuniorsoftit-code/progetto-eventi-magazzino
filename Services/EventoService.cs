@@ -22,6 +22,7 @@ namespace GestionEventiMagazzino.Services
             string evento,
             string note,
             string altriOperatori,
+            string tipoMovimento, //IN-OUT
             string stato)
         {
             //verifica che l'assegnatario esiste e sia attivo
@@ -46,6 +47,7 @@ namespace GestionEventiMagazzino.Services
                 evento = evento,
                 stato = stato,
                 note = note,
+                tipoMovimento = tipoMovimento,//IN-OUT
                 altriOperatori = altriOperatori
             };
 
@@ -66,6 +68,7 @@ public async Task UpdateEventoAsync(
     string evento,
     string stato,
     string note,
+    string tipoMovimento, //IN-OUT
     string? altriOperatori)
         {
             // Verifico che l'evento esista
@@ -101,6 +104,7 @@ public async Task UpdateEventoAsync(
             eventoEsistente.evento = evento;
             eventoEsistente.stato = stato;
             eventoEsistente.note = note;
+            eventoEsistente.tipoMovimento = tipoMovimento; //IN-OUT
             eventoEsistente.altriOperatori = altriOperatori;
 
             await context.SaveChangesAsync(); //salvataggio nel db
