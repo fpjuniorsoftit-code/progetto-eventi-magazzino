@@ -175,7 +175,7 @@
         <div class="dashboard-card">
             <div class="dashboard-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <h5 class="dashboard-subtitle mb-0">
-                    Eventi (incluso ieri, oggi e 5 giorni in avanti)
+                     Eventi (Tutti) @*PER DASHBOARD SU PC CLIENT, SI VEDRANNO TUTTI GLI EVENTI*@
                 </h5>
 
                 <div class="d-flex align-items-center gap-2">
@@ -187,7 +187,7 @@
                     </span>
 
                     <!-- Pulsante rapido per azzerare i filtri attivi -->
-                    @if (ViewBag.DataFiltro != null || ViewBag.StatoFiltro != null || ViewBag.UsernameFiltro != null)
+                    @if (ViewBag.DataInizio != null && ViewBag.DataFine != null || ViewBag.StatoFiltro != null || ViewBag.UsernameFiltro != null)
                     {
                         <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-outline-secondary">
                             Rimuovi filtri attivi
@@ -201,12 +201,12 @@
                     <thead>
                         <tr>
                             <th>Evento</th>
-                            <th>Tipo Movimento</th>
+                            <th>TM</th>
                             <th>
-                                Data evento
+                                Data
                                 <!-- Filtro data: evidenziato in giallo se attivo -->
                                 <button type="button"
-                                        class="btn btn-sm ms-1 @(ViewBag.DataFiltro != null ? "btn-warning text-dark fw-semibold" : "btn-filtro-inattivo")"
+                                        class="btn btn-sm ms-1 @(ViewBag.DataInizio != null && ViewBag.DataFine != null ? "btn-warning text-dark fw-semibold" : "btn-filtro-inattivo")"
                                         data-bs-toggle="modal"
                                         data-bs-target="#filtroData"
                                         title="Filtra per data">
@@ -235,7 +235,7 @@
                             </th>
 
                             <th class="text-center">
-                                Operatore assegnatario
+                                Operatore
                                 <!-- Filtro operatore: evidenziato in giallo se attivo -->
                                 <button type="button"
                                         class="btn btn-sm ms-1 @(ViewBag.UsernameFiltro != null ? "btn-warning text-dark fw-semibold" : "btn-filtro-inattivo")"
@@ -248,7 +248,7 @@
                                 </button>
                             </th>
 
-                            <th>Persone coinvolte</th>
+                            <th>Note</th>
 
                             @if (User.IsInRole("Admin"))
                             {
@@ -290,13 +290,22 @@
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
 
-                    <div class="modal-body">
-                        <label class="form-label fw-semibold">Seleziona una data</label>
-                        <input type="date"
-                               name="data"
-                               class="form-control"
-                               value="@ViewBag.DataFiltro"
-                               required />
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label>Dal</label>
+                            <input type="date"
+                                   name="dataInizio"
+                                   class="form-control"
+                                   value="@ViewBag.DataInizio">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label>Al</label>
+                            <input type="date"
+                                   name="dataFine"
+                                   class="form-control"
+                                   value="@ViewBag.DataFine">
+                        </div>
                     </div>
 
                     <div class="modal-footer">
@@ -321,7 +330,8 @@
             <div class="modal-content">
                 <form asp-controller="Home" asp-action="Index" method="get">
                     <!-- Preserva gli altri filtri già impostati -->
-                    <input type="hidden" name="data" value="@ViewBag.DataFiltro" />
+                    <input type="hidden" name="dataInizio" value="@ViewBag.DataInizio" />
+                    <input type="hidden" name="dataFine" value="@ViewBag.DataFine" />
                     <input type="hidden" name="username" value="@ViewBag.UsernameFiltro" />
 
                     <div class="modal-header modal-header-verde">
@@ -370,7 +380,8 @@
             <div class="modal-content">
                 <form asp-controller="Home" asp-action="Index" method="get">
                     <!-- Preserva gli altri filtri già impostati -->
-                    <input type="hidden" name="data" value="@ViewBag.DataFiltro" />
+                    <input type="hidden" name="dataInizio" value="@ViewBag.DataInizio" />
+                    <input type="hidden" name="dataFine" value="@ViewBag.DataFine" />
                     <input type="hidden" name="stato" value="@ViewBag.StatoFiltro" />
 
                     <div class="modal-header modal-header-verde">

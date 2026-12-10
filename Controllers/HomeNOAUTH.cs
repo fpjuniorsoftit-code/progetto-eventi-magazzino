@@ -17,7 +17,7 @@ namespace GestionEventiMagazzino.Controllers
             }
 
         [Route("noLogin")] //CONSENTE ACCESSO AI NON AUTENTICATI(quando nel browser inserisco /nologin mi esce la dashboard)
-            public async Task<IActionResult> Index(DateOnly? data, string? stato, string? username, int page = 1, int pageSize = 20)
+            public async Task<IActionResult> Index(DateOnly? data,DateOnly? dataInizio,DateOnly? dataFine, string? stato, string? username, int page = 1, int pageSize = 20)
             {
                 DateOnly oggi = DateOnly.FromDateTime(DateTime.Today);
                 DateOnly ieri = oggi.AddDays(-1);
@@ -38,14 +38,22 @@ namespace GestionEventiMagazzino.Controllers
                     query = query.Where(e => e.dataEvento >= ieri && e.dataEvento <= limite);
                 }
 
-                // Applica il filtro per data se impostato
-                if (data != null)
-                {
-                    query = query.Where(e => e.dataEvento == data.Value);
-                }
+            //filtri per data
+            if (dataInizio.HasValue)
+                query = query.Where(e => e.dataEvento >= dataInizio.Value);
 
-                // Applica il filtro per stato se impostato
-                if (!string.IsNullOrWhiteSpace(stato))
+            if (dataFine.HasValue)
+                query = query.Where(e => e.dataEvento <= dataFine.Value);
+
+
+            //// Applica il filtro per data se impostato
+            //if (data != null)
+            //{
+            //    query = query.Where(e => e.dataEvento == data.Value);
+            //}
+
+            // Applica il filtro per stato se impostato
+            if (!string.IsNullOrWhiteSpace(stato))
                 {
                     query = query.Where(e => e.stato == stato);
                 }
@@ -78,8 +86,10 @@ namespace GestionEventiMagazzino.Controllers
                     .ToListAsync();
 
                 // Mantiene i filtri attivi nella vista
-                ViewBag.DataFiltro = data?.ToString("yyyy-MM-dd");
-                ViewBag.StatoFiltro = stato;
+                //ViewBag.DataFiltro = data?.ToString("yyyy-MM-dd");
+            ViewBag.DataInizio = dataInizio?.ToString("yyyy-MM-dd");
+            ViewBag.DataFine = dataFine?.ToString("yyyy-MM-dd");
+            ViewBag.StatoFiltro = stato;
                 ViewBag.UsernameFiltro = username;
 
                 // Passa i dati di paginazione a Index e _RigheEventi

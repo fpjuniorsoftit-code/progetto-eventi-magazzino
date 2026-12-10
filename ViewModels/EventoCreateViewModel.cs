@@ -24,8 +24,8 @@ namespace GestionEventiMagazzino.ViewModels
         [Display(Name = "Descrizione evento")]
         public string Evento { get; set; } = string.Empty;
 
-        [Display(Name = "Operatori supplementari")]
-        public string? AltriOperatori { get; set; }
+        [Display(Name = "Note dashboard")]
+        public string? NoteVisibili { get; set; }
 
 
         [MaxLength(255, ErrorMessage = "La nota non può superare i 255 caratteri!")]

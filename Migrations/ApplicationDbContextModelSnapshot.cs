@@ -30,9 +30,6 @@ namespace GestionEventiMagazzino.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("eventoID"));
 
-                    b.Property<string>("altriOperatori")
-                        .HasColumnType("nvarchar(255)");
-
                     b.Property<DateOnly>("dataEvento")
                         .HasColumnType("date");
 
@@ -42,6 +39,9 @@ namespace GestionEventiMagazzino.Migrations
 
                     b.Property<string>("note")
                         .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("noteVisibili")
                         .HasColumnType("nvarchar(255)");
 
                     b.Property<TimeOnly>("oraFine")

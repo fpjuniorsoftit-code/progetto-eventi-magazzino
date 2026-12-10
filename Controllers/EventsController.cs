@@ -55,7 +55,7 @@ namespace GestionEventiMagazzino.Controllers
                     stato: model.Stato,
                     note: model.Note,
                     tipoMovimento: model.TipoMovimento,//IN-OUT
-                    altriOperatori: model.AltriOperatori
+                    noteVisibili: model.NoteVisibili
                 );
 
                 // Avviso tutte le dashboard collegate che gli eventi sono cambiati
@@ -122,7 +122,7 @@ namespace GestionEventiMagazzino.Controllers
                 Stato = evento.stato,
                 Note = evento.note,
                 TipoMovimento = evento.tipoMovimento,//IN-OUT
-                AltriOperatori = evento.altriOperatori
+                NoteVisibili = evento.noteVisibili
             };
 
             // Carico gli utenti e gli stati per i menu a tendina
@@ -156,7 +156,7 @@ namespace GestionEventiMagazzino.Controllers
                     stato: model.Stato,
                     note: model.Note,
                     tipoMovimento: model.TipoMovimento,//IN-OUT
-                    altriOperatori: model.AltriOperatori
+                    noteVisibili: model.NoteVisibili
                 );
 
                 // Avviso tutte le dashboard collegate che gli eventi sono cambiati

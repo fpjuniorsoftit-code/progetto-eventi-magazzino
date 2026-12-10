@@ -208,11 +208,56 @@
 
             </div>
 
-            <!-- 2. SECONDA RIGA: Modifica ed Eliminazione utenti con ricerca -->
+            <!-- 2. SECONDA RIGA: Modifica ed Eliminazione utenti  -->
             <div class="d-flex flex-wrap justify-content-center gap-4">
 
+
+
+                <!-- Colonna: Modifica utente -->
+                <div class="col-auto d-flex flex-column align-items-center" style="width: 250px;">
+                    <form asp-controller="Users" asp-action="Update" method="get" class="w-100">
+                        <select name="username" class="form-select mb-2" required>
+                            <option value="">Seleziona un operatore...</option>
+                            @foreach (var username in Model)
+                            {
+                                <option value="@username">@username</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-verde w-100">
+                            Modifica utente
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Colonna: Eliminazione utente -->
+                <div class="col-auto d-flex flex-column align-items-center" style="width: 250px;">
+
+
+                    <form asp-controller="Users"
+                          asp-action="Delete"
+                          method="post"
+                          class="w-100"
+                          onsubmit="return confirm('ATTENZIONE: NON E\' POSSIBILE ELIMINARE IL TUO STESSO ACCOUNT. SICURO DI VOLER ELIMINARE L\'UTENTE?');">
+                        <!--mettere \ davanti l'apice piccolo evita di creare conflitti con javascript che interpeta l'apice singolo come apertura-chiusura della stringa->
+                        @Html.AntiForgeryToken() <!--protegge il form da attacchi-->
+
+
+                        
+                        <select name="username" class="form-select mb-2" required>
+                            <option value="">Seleziona un operatore...</option>
+                            @foreach (var username in Model)
+                            {
+                                <option value="@username">@username</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-outline-danger w-100 fw-semibold">
+                            Elimina utente
+                        </button>
+                    </form>
+                </div>
+
                 <!-- Modifica utente con barra di ricerca -->
-                <div class="action-card d-flex flex-column align-items-center">
+@*                 <div class="action-card d-flex flex-column align-items-center">
                     <form asp-controller="Users" asp-action="Update" method="get" class="w-100">
                         <div class="position-relative mb-2">
                             <input type="text"
@@ -272,7 +317,7 @@
                             Elimina utente
                         </button>
                     </form>
-                </div>
+                </div> *@
 
             </div>
         </div>

@@ -16,11 +16,11 @@ namespace GestionEventiMagazzino.Controllers
             this.context = context;
         }
 
-        public async Task<IActionResult> Index(DateOnly? data, string? stato, string? username, int page = 1, int pageSize = 20)
+        public async Task<IActionResult> Index(DateOnly? dataInizio, DateOnly? dataFine,string? stato, string? username, int page = 1, int pageSize = 20)
         {
             DateOnly oggi = DateOnly.FromDateTime(DateTime.Today);
-            DateOnly ieri = oggi.AddDays(-1);
-            DateOnly limite = oggi.AddDays(5);
+            //DateOnly ieri = oggi.AddDays(-1);
+            //DateOnly limite = oggi.AddDays(5);
 
             // Dimensione pagina sicura (almeno 1 elemento)
             int dimensionePagina = Math.Max(1, pageSize);
@@ -32,16 +32,23 @@ namespace GestionEventiMagazzino.Controllers
                 .AsQueryable();
 
             // Senza filtri attivi mostra la finestra standard: ieri, oggi e prossimi 5 giorni (7 giorni totali)
-            if (data == null && string.IsNullOrWhiteSpace(stato) && string.IsNullOrWhiteSpace(username))
-            {
-                query = query.Where(e => e.dataEvento >= ieri && e.dataEvento <= limite);
-            }
+            //if (data == null && string.IsNullOrWhiteSpace(stato) && string.IsNullOrWhiteSpace(username))
+            //{
+            //    query = query.Where(e => e.dataEvento >= ieri && e.dataEvento <= limite);
+            //}
 
-            // Applica il filtro per data se impostato
-            if (data != null)
-            {
-                query = query.Where(e => e.dataEvento == data.Value);
-            }
+            //// Applica il filtro per data singolo se impostato
+            //if (data != null)
+            //{
+            //    query = query.Where(e => e.dataEvento == data.Value);
+            //}
+
+            //filtri per data
+            if (dataInizio.HasValue)
+                query = query.Where(e => e.dataEvento >= dataInizio.Value);
+
+            if (dataFine.HasValue)
+                query = query.Where(e => e.dataEvento <= dataFine.Value);
 
             // Applica il filtro per stato se impostato
             if (!string.IsNullOrWhiteSpace(stato))
@@ -77,7 +84,9 @@ namespace GestionEventiMagazzino.Controllers
                 .ToListAsync();
 
             // Mantiene i filtri attivi nella vista
-            ViewBag.DataFiltro = data?.ToString("yyyy-MM-dd");
+            //ViewBag.DataFiltro = data?.ToString("yyyy-MM-dd");
+            ViewBag.DataInizio = dataInizio?.ToString("yyyy-MM-dd");
+            ViewBag.DataFine = dataFine?.ToString("yyyy-MM-dd");
             ViewBag.StatoFiltro = stato;
             ViewBag.UsernameFiltro = username;
 

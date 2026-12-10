@@ -55,7 +55,7 @@
             /* Card ampia e bilanciata per il form di modifica */
             .update-card {
                 width: 100%;
-                max-width: 720px;
+                max-width: 720px; /*questo dà un limite massimo di larghezza del form*/
                 padding: 32px;
                 background-color: #ffffff;
                 border: 1px solid var(--bordo-card);
@@ -123,10 +123,18 @@
 
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-            
+                <div class="col-md-5 mb-4">
+                    <label asp-for="Username" class="form-label"></label>
+                    <select asp-for="Username"
+                            asp-items="ViewBag.Utenti"
+                            class="form-select">
+                        <option value="">Seleziona operatore</option>
+                    </select>
+                    <span asp-validation-for="Stato" class="text-danger"></span>
+                </div>
 
                 <!-- Operatore assegnatario con ricerca live collegata allo script -->
-                <div class="mb-3">
+                @* <div class="mb-3">
                     <label class="form-label" for="ricercaUtente">Operatore assegnatario</label>
                     <div class="position-relative">
                         <!-- Precompilato con lo username già assegnato all'evento -->
@@ -142,18 +150,18 @@
                              class="list-group position-absolute w-100 shadow-sm"
                              style="z-index: 200; display: none;">
                         </div>
-                    </div>
+                    </div> *@
 
-                    <!-- Campo nascosto collegato al modello per il POST -->
+                   @*  <!-- Campo nascosto collegato al modello per il POST -->
                     <input type="hidden" asp-for="Username" id="usernameRicerca" />
                     <span asp-validation-for="Username" class="text-danger"></span>
-                </div>
+                </div> *@
 
                 <!-- Altri operatori coinvolti -->
                 <div class="mb-3">
-                    <label asp-for="AltriOperatori" class="form-label"></label>
-                    <input asp-for="AltriOperatori" class="form-control" />
-                    <span asp-validation-for="AltriOperatori" class="text-danger"></span>
+                    <label asp-for="NoteVisibili" class="form-label"></label>
+                        <input asp-for="NoteVisibili" class="form-control" />
+                        <span asp-validation-for="NoteVisibili" class="text-danger"></span>
                 </div>
 
                 <!-- Pianificazione temporale: data, ora inizio e ora fine -->

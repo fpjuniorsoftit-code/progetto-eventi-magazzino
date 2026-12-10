@@ -35,7 +35,7 @@ namespace GestionEventiMagazzino.Models
         public string stato { get; set; }
 
         [Column(TypeName = "nvarchar(255)")]
-        public string? altriOperatori { get; set; }
+        public string? noteVisibili { get; set; }
 
         [MaxLength(255)]
         public string? note { get; set; } //nullable

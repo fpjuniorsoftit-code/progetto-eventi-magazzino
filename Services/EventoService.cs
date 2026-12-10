@@ -21,7 +21,7 @@ namespace GestionEventiMagazzino.Services
             TimeOnly oraFine,
             string evento,
             string note,
-            string altriOperatori,
+            string noteVisibili,
             string tipoMovimento, //IN-OUT
             string stato)
         {
@@ -48,7 +48,7 @@ namespace GestionEventiMagazzino.Services
                 stato = stato,
                 note = note,
                 tipoMovimento = tipoMovimento,//IN-OUT
-                altriOperatori = altriOperatori
+                noteVisibili = noteVisibili
             };
 
             // Salviamo nel database
@@ -69,7 +69,7 @@ public async Task UpdateEventoAsync(
     string stato,
     string note,
     string tipoMovimento, //IN-OUT
-    string? altriOperatori)
+    string? noteVisibili)
         {
             // Verifico che l'evento esista
             var eventoEsistente = await context.Events
@@ -105,7 +105,7 @@ public async Task UpdateEventoAsync(
             eventoEsistente.stato = stato;
             eventoEsistente.note = note;
             eventoEsistente.tipoMovimento = tipoMovimento; //IN-OUT
-            eventoEsistente.altriOperatori = altriOperatori;
+            eventoEsistente.noteVisibili = noteVisibili;
 
             await context.SaveChangesAsync(); //salvataggio nel db
         }
