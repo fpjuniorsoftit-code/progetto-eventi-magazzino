@@ -150,24 +150,21 @@
             <div class="sidebar-brand">Menù rapido</div>
             <ul class="sidebar-menu">
                 <li>
-                    <a asp-controller="Home" asp-action="Index" class="sidebar-link">
-                        Dashboard
-                    </a>
-                </li>
-                <li>
-                    <a asp-controller="Users" asp-action="Create" class="sidebar-link">
-                        Crea utente
-                    </a>
-                </li>
-                @* Riga cliccabile tipo link che invia il Logout in POST senza usare un <button> *@
-                <li>
-                    <form asp-controller="Login" asp-action="Logout" method="post" class="m-0">
+    <form asp-controller="Login" asp-action="Logout" method="post" class="m-0">
                         <a href="#"
                            class="sidebar-link"
                            onclick="this.closest('form').submit(); return false;">
                             Logout
                         </a>
                     </form>
+                </li>
+                <li>
+                    <!-- Collegamento al mini form per aggiungere vettori e descrizioni. -->
+                    <a asp-controller="Admin"
+                       asp-action="CreateVet_Des"
+                       class="sidebar-link">
+                        Aggiungi vettore o descrizione evento
+                    </a>
                 </li>
             </ul>
         </div>

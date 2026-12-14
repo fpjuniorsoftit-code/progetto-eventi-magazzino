@@ -1,4 +1,5 @@
-﻿using GestionEventiMagazzino.Data;
+﻿
+using GestionEventiMagazzino.Data;
 using GestionEventiMagazzino.Services;
 using GestionEventiMagazzino.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -14,17 +15,18 @@ namespace GestionEventiMagazzino.Controllers
     {
         private readonly ApplicationDbContext context;
         private readonly EventoService eventoService;
+        private readonly IHubContext<EventiHub> hubContext;
 
-        private readonly IHubContext<EventiHub> hubContext; //con questa inietto signalR all'interno del controller
         public EventsController(
-               ApplicationDbContext context,
-               EventoService eventoService,
-               IHubContext<EventiHub> hubContext)
+            ApplicationDbContext context,
+            EventoService eventoService,
+            IHubContext<EventiHub> hubContext)
         {
             this.context = context;
             this.eventoService = eventoService;
             this.hubContext = hubContext;
         }
+
         // Mostra il modulo di creazione
         [HttpGet]
         public async Task<IActionResult> Create()
@@ -33,14 +35,22 @@ namespace GestionEventiMagazzino.Controllers
 
             return View();
         }
-        // Riceve i dati del modulo
+
+        // Riceve i dati del modulo di creazione
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(EventoCreateViewModel model)
         {
             if (!ModelState.IsValid)
             {
-                await CaricaListeAsync(model.Username, model.Stato);
+                // MODIFICA: ricarico anche vettori e descrizioni
+                // mantenendo le selezioni effettuate dall'utente.
+                await CaricaListeAsync(
+                    model.Username,
+                    model.Stato,
+                    model.vettoreID,
+                    model.descrizioneID);
+
                 return View(model);
             }
 
@@ -51,14 +61,18 @@ namespace GestionEventiMagazzino.Controllers
                     dataEvento: model.DataEvento,
                     oraInizio: model.OraInizio,
                     oraFine: model.OraFine,
-                    evento: model.Evento,
+
+                    // MODIFICA: ora passiamo gli ID anziché i testi.
+                    descrizioneID: model.descrizioneID,
+                    vettoreID: model.vettoreID,
+
                     stato: model.Stato,
                     note: model.Note,
-                    tipoMovimento: model.TipoMovimento,//IN-OUT
+                    tipoMovimento: model.TipoMovimento,
                     noteVisibili: model.NoteVisibili
                 );
 
-                // Avviso tutte le dashboard collegate che gli eventi sono cambiati
+                // Avviso tutte le dashboard collegate che gli eventi sono cambiati.
                 await hubContext.Clients.All.SendAsync("AggiornaEventi");
 
                 return RedirectToAction("Index", "Home");
@@ -67,19 +81,28 @@ namespace GestionEventiMagazzino.Controllers
             {
                 ModelState.AddModelError(string.Empty, ex.Message);
 
-                await CaricaListeAsync(model.Username, model.Stato);
+                // MODIFICA: ricarico entrambe le nuove liste anche in caso di errore.
+                await CaricaListeAsync(
+                    model.Username,
+                    model.Stato,
+                    model.vettoreID,
+                    model.descrizioneID);
 
                 return View(model);
             }
         }
-                // Carica gli utenti e gli stati disponibili
+
+        // MODIFICA: questo metodo ora carica vettori e descrizioni
+        // direttamente dalle rispettive tabelle, non più dagli eventi.
         private async Task CaricaListeAsync(
             string? username = null,
-            string? stato = null) 
+            string? stato = null,
+            int? vettoreID = null,
+            int? descrizioneID = null)
         {
             var utenti = await context.Users
                 .AsNoTracking()
-                .Where(u => !u.isDeactivated) //QUESTO PERMETTE ALLA LISTA A TENDINA HTML DI NON FAR USCIRE GLI UTENTI DISATTIVATI
+                .Where(u => !u.isDeactivated)
                 .OrderBy(u => u.username)
                 .ToListAsync();
 
@@ -88,22 +111,39 @@ namespace GestionEventiMagazzino.Controllers
                 .OrderBy(s => s.descrEvento)
                 .ToListAsync();
 
-            ViewBag.Utenti = new SelectList( //viewbag è un oggetto dinamico. Non ha una struttura fissa. È comodissimo per cose marginali,sfrutta una caratteristica di C# chiamata dinamica (dynamic): puoi inventarti il nome della proprietà al volo
+            // MODIFICA: i vettori provengono dalla tabella Vettori.
+            var vettori = await context.Vettori
+                .AsNoTracking()
+                .OrderBy(v => v.nomeVettore)
+                .ToListAsync();
+
+            // MODIFICA: le descrizioni provengono dalla tabella Descrizioni.
+            var descrizioni = await context.Descrizioni
+                .AsNoTracking()
+                .OrderBy(d => d.descrizione)
+                .ToListAsync();
+
+            ViewBag.Utenti = new SelectList(
                 utenti, "username", "username", username);
 
             ViewBag.Stati = new SelectList(
                 stati, "statEvent", "descrEvento", stato);
+
+            // MODIFICA: SelectList usa vettoreID come valore
+            // e nomeVettore come testo visibile nel menu.
+            ViewBag.Vettori = new SelectList(
+                vettori, "vettoreID", "nomeVettore", vettoreID);
+
+            // MODIFICA: SelectList usa descrizioneID come valore
+            // e descrizione come testo visibile nel menu.
+            ViewBag.Descrizioni = new SelectList(
+                descrizioni, "descrizioneID", "descrizione", descrizioneID);
         }
-
-
-
-
 
         // Mostra il modulo di modifica
         [HttpGet]
         public async Task<IActionResult> Update(int id)
         {
-            // Cerco l'evento da modificare
             var evento = await context.Events
                 .AsNoTracking()
                 .FirstOrDefaultAsync(e => e.eventoID == id);
@@ -111,36 +151,47 @@ namespace GestionEventiMagazzino.Controllers
             if (evento == null)
                 return NotFound();
 
-            // Trasferisco i dati dell'evento nel ViewModel
+            // MODIFICA: il ViewModel riceve gli ID delle due tabelle collegate,
+            // non più i vecchi testi evento e vettore.
             var model = new EventoCreateViewModel
             {
                 Username = evento.username,
                 DataEvento = evento.dataEvento,
                 OraInizio = evento.oraInizio,
                 OraFine = evento.oraFine,
-                Evento = evento.evento,
+                descrizioneID = evento.descrizioneID,
+                vettoreID = evento.vettoreID,
                 Stato = evento.stato,
                 Note = evento.note,
-                TipoMovimento = evento.tipoMovimento,//IN-OUT
+                TipoMovimento = evento.tipoMovimento,
                 NoteVisibili = evento.noteVisibili
             };
 
-            // Carico gli utenti e gli stati per i menu a tendina
-            await CaricaListeAsync(model.Username, model.Stato);
+            // MODIFICA: carico le liste mantenendo selezionati
+            // il vettore e la descrizione già associati all'evento.
+            await CaricaListeAsync(
+                model.Username,
+                model.Stato,
+                model.vettoreID,
+                model.descrizioneID);
 
             return View(model);
         }
+
         // Riceve i dati del modulo di modifica
         [HttpPost]
         [ValidateAntiForgeryToken]
-
-        //scrivendo update nel metodo il browser nel percorso di ricerca si aspetterà Views/Events/Update 
-
         public async Task<IActionResult> Update(int id, EventoCreateViewModel model)
         {
             if (!ModelState.IsValid)
             {
-                await CaricaListeAsync(model.Username, model.Stato);
+                // MODIFICA: ricarico le liste in caso di validazione fallita.
+                await CaricaListeAsync(
+                    model.Username,
+                    model.Stato,
+                    model.vettoreID,
+                    model.descrizioneID);
+
                 return View(model);
             }
 
@@ -152,24 +203,35 @@ namespace GestionEventiMagazzino.Controllers
                     dataEvento: model.DataEvento,
                     oraInizio: model.OraInizio,
                     oraFine: model.OraFine,
-                    evento: model.Evento,
+
+                    // MODIFICA: passo gli ID al servizio.
+                    descrizioneID: model.descrizioneID,
+                    vettoreID: model.vettoreID,
+
                     stato: model.Stato,
                     note: model.Note,
-                    tipoMovimento: model.TipoMovimento,//IN-OUT
+                    tipoMovimento: model.TipoMovimento,
                     noteVisibili: model.NoteVisibili
                 );
 
-                // Avviso tutte le dashboard collegate che gli eventi sono cambiati
+                // Avviso tutte le dashboard collegate che gli eventi sono cambiati.
                 await hubContext.Clients.All.SendAsync("AggiornaEventi");
+
                 return RedirectToAction("Index", "Home");
             }
             catch (ArgumentException ex)
             {
                 ModelState.AddModelError(string.Empty, ex.Message);
-                await CaricaListeAsync(model.Username, model.Stato);
+
+                // MODIFICA: ricarico entrambe le liste in caso di errore.
+                await CaricaListeAsync(
+                    model.Username,
+                    model.Stato,
+                    model.vettoreID,
+                    model.descrizioneID);
+
                 return View("Update", model);
             }
-
         }
     }
 }

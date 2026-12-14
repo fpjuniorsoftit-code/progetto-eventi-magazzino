@@ -1,4 +1,5 @@
-﻿@model List<GestionEventiMagazzino.Models.EventoMagazzino>
+﻿
+@model List<GestionEventiMagazzino.Models.EventoMagazzino>
 
 @{
     var totalPages = Math.Max(1, ViewBag.TotalPages as int? ?? 1);
@@ -8,28 +9,29 @@
 <tbody id="righeEventi"
        data-total-pages="@totalPages"
        data-current-page="@currentPage">
+
     @if (Model != null)
     {
         foreach (var evento in Model)
         {
-            // Combina la data e l'ora di inizio dell'evento
+            // Combina la data e l'ora di inizio dell'evento.
             DateTime inizioEvento = evento.dataEvento.ToDateTime(evento.oraInizio);
 
-            // Recupera data e ora attuali
+            // Recupera data e ora attuali.
             DateTime adesso = DateTime.Now;
 
-            // La riga rimane neutra di default
+            // La riga rimane neutra di default.
             string classeRiga = "";
 
-            // Applica colori temporali solo agli eventi sospesi
+            // Applica i colori temporali esclusivamente agli eventi sospesi.
             if (evento.stato == "SOSPESO")
             {
-                // Se l'ora di inizio è passata, la riga diventa rossa
+                // Se l'ora di inizio è passata, la riga diventa rossa.
                 if (inizioEvento < adesso)
                 {
                     classeRiga = "riga-evento-passato";
                 }
-                // Se manca un'ora o meno, la riga diventa arancione
+                // Se manca un'ora o meno, la riga diventa arancione.
                 else if (inizioEvento <= adesso.AddHours(1))
                 {
                     classeRiga = "riga-evento-imminente";
@@ -37,24 +39,49 @@
             }
 
             <tr class="@classeRiga">
-                <td>@evento.evento</td>
-                <td>@{
+
+                <!--
+                    DESCRIZIONE EVENTO
+
+                    MODIFICA: non viene più letto il vecchio campo testuale evento.
+                    La descrizione viene recuperata dalla relazione Descrizioni.
+                -->
+                <td>@evento.descrizioneDettaglio?.descrizione</td>
+
+                <!--
+                    VETTORE
+
+                    NUOVA COLONNA: visualizza il nome del vettore associato
+                    all'evento tramite la relazione con la tabella Vettori.
+                -->
+                <td><strong>@evento.vettoreDettaglio?.nomeVettore</strong></td>
+
+                <!-- TIPO DI MOVIMENTO: IN oppure OUT -->
+                <td>
+                    @{
                         string classeTipoMovimento = evento.tipoMovimento switch
                         {
-
-
                             "IN" => "IN",
                             "OUT" => "OUT",
-                            _ => "" //se il campo è vuoto
+                            _ => ""
                         };
-                   }
-                   <span class="@classeTipoMovimento">
-                   @evento.tipoMovimento
+                    }
+
+                    <span class="@classeTipoMovimento">
+                        @evento.tipoMovimento
                     </span>
-               </td>
+                </td>
+
+                <!-- DATA EVENTO -->
                 <td>@evento.dataEvento.ToString("dd/MM/yyyy")</td>
+
+                <!-- ORA INIZIO -->
                 <td>@evento.oraInizio.ToString("HH:mm")</td>
+
+                <!-- ORA FINE -->
                 <td>@evento.oraFine.ToString("HH:mm")</td>
+
+                <!-- STATO EVENTO -->
                 <td>
                     @{
                         string classeStato = evento.stato switch
@@ -66,15 +93,25 @@
                             _ => ""
                         };
                     }
+
                     <span class="@classeStato">
                         @evento.statoDettaglio?.descrEvento
                     </span>
                 </td>
+
+                <!-- OPERATORE ASSEGNATARIO -->
                 <td class="text-center">
                     <strong>@evento.utente?.username</strong>
                 </td>
+
+                <!-- NOTE VISIBILI IN DASHBOARD -->
                 <td>@evento.noteVisibili</td>
 
+                <!--
+                    PULSANTE MODIFICA
+
+                    Rimane visibile esclusivamente agli utenti con ruolo Admin.
+                -->
                 @if (User.IsInRole("Admin"))
                 {
                     <td>
@@ -86,7 +123,9 @@
                         </a>
                     </td>
                 }
+
             </tr>
         }
     }
+
 </tbody>

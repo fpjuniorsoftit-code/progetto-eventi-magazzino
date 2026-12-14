@@ -24,7 +24,7 @@
                 --verde-bordo-basso: #6ca83b;
             }
 
-            /* Layout a colonna per mantenere il footer in fondo */
+            /* Layout verticale per mantenere il footer in fondo alla pagina */
             body.create-page {
                 display: flex;
                 flex-direction: column;
@@ -50,10 +50,10 @@
                 margin: 0;
             }
 
-            /* Card chiara con accento verde per il form di creazione evento */
+            /* Card principale contenente il modulo */
             .event-form-card {
                 width: 100%;
-                max-width: 720px; /*questo dà un limite massimo di larghezza del form*/
+                max-width: 720px;
                 background-color: #ffffff;
                 border: 1px solid var(--bordo-card);
                 border-top: 4px solid var(--verde-principale);
@@ -71,13 +71,14 @@
                 font-weight: 600;
             }
 
+            /* Evidenziazione verde dei campi quando vengono selezionati */
             .form-control:focus,
             .form-select:focus {
                 border-color: var(--verde-principale);
                 box-shadow: 0 0 0 0.2rem rgba(14, 107, 71, 0.18);
             }
 
-            /* Pulsante principale verde per il salvataggio dell'evento */
+            /* Pulsante principale per il salvataggio */
             .btn-submit-green {
                 background-color: var(--verde-principale);
                 border-color: var(--verde-principale);
@@ -94,267 +95,293 @@
                 }
     </style>
 </head>
+
 <body class="create-page">
 
-    <!-- Barra superiore verde -->
+    <!-- Barra superiore con collegamento al pannello amministrativo -->
     <header class="top-header-bar">
         <div class="container d-flex justify-content-between align-items-center">
-            <span class="top-header-title">Gestione Eventi Magazzino — Amministrazione</span>
-            <a asp-controller="Admin" asp-action="Index" class="btn btn-sm btn-outline-light">
+            <span class="top-header-title">
+                Gestione Eventi Magazzino — Amministrazione
+            </span>
+
+            <a asp-controller="Admin"
+               asp-action="Index"
+               class="btn btn-sm btn-outline-light">
                 Pannello admin
             </a>
         </div>
     </header>
 
+    <!-- Contenuto principale della pagina -->
     <main class="container d-flex flex-column flex-grow-1 justify-content-center my-4 my-md-5">
 
-        <!-- Modifica centratura: .row.justify-content-center allinea al centro la colonna del form -->
         <div class="row justify-content-center w-100 mx-0">
             <div class="col-lg-9 col-xl-8 px-0 px-sm-2">
 
                 <div class="card event-form-card">
                     <div class="card-body p-4">
 
-                        <h2 class="form-heading mb-4 text-center">Creazione nuovo evento</h2>
+                        <h2 class="form-heading mb-4 text-center">
+                            Creazione nuovo evento
+                        </h2>
 
-                        <!-- Form principale per la creazione di un nuovo evento -->
-                        <form asp-controller="Events" asp-action="Create" method="post">
+                        <!--
+                            MODULO DI CREAZIONE EVENTO
 
-                            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-                            <div class="col-md-5 mb-4">
-                                <label asp-for="Username" class="form-label"></label>
+
+
+
+                            Il form invia i dati al metodo Create del controller EventsController.
+                            Le proprietà descrizioneID e vettoreID contengono gli ID
+                            selezionati nelle rispettive tabelle, non più i testi liberi.
+                        -->
+                            <form asp-controller="Events"
+                              asp-action="Create"
+                                  method="post">
+
+                            <!-- Mostra eventuali errori generali restituiti dal Controller -->
+                            <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3">
+                                </div>
+
+                                <!-- ASSEGNATARIO -->
+                                    <div class="mb-4">
+                                    <label asp-for="Username" class="form-label"></label>
+
                                 <select asp-for="Username"
                                         asp-items="ViewBag.Utenti"
-                                        class="form-select">
+                                    class="form-select">
                                     <option value="">Seleziona operatore</option>
                                 </select>
-                                <span asp-validation-for="Stato" class="text-danger"></span>
-                            </div>
-                        
-                            <!-- Operatore assegnatario con ricerca live collegata allo script -->
-                           @*  <div class="mb-3">
-                                <label class="form-label" for="ricercaUtente">Operatore assegnatario</label>
-                                <div class="position-relative">
-                                    <!-- Campo di ricerca per filtrare gli operatori -->
-                                    <input type="text"
-                                           id="ricercaUtente"
-                                           class="form-control"
-                                           placeholder="Cerca operatore..."
-                                           autocomplete="off" /> *@
 
-                                    <!-- Contenitore dei suggerimenti restituiti dal server -->
-                                 @*    <div id="risultatiRicerca"
-                                         class="list-group position-absolute w-100 shadow-sm"
-                                         style="z-index: 200; display: none;">
-                                    </div>
-                                </div> *@
+                                <span asp-validation-for="Username"
+                              class="text-danger">
+                            </span>
+                                </div>
 
-                                <!-- Campo nascosto valorizzato solo quando l'utente seleziona un risultato valido -->
-                        @*         <input type="hidden" asp-for="Username" id="usernameRicerca" />
-                                <span asp-validation-for="Username" class="text-danger"></span>
-                            </div> *@
-
-                            <!-- Altri operatori coinvolti -->
-                            <div class="mb-3">
+                                <!-- NOTE VISIBILI IN DASHBOARD -->
+                                <div class="mb-3">
                                 <label asp-for="NoteVisibili" class="form-label"></label>
+
                                 <input asp-for="NoteVisibili"
-                                       class="form-control"
-                                       placeholder="esempio: Mario Rossi, Angela Bianchi" />
-                                <span asp-validation-for="NoteVisibili" class="text-danger"></span>
-                            </div>
-
-                            <!-- Descrizione dell'evento -->
-                            <div class="mb-3">
-                                <label asp-for="Evento" class="form-label"></label>
-                                <textarea asp-for="Evento"
-                                          class="form-control"
-                                          rows="3"
-                                          placeholder="Descrizione dell'attività..."></textarea>
-                                <span asp-validation-for="Evento" class="text-danger"></span>
-                            </div>
-
-                            <!-- Pianificazione temporale: data, ora inizio e ora fine -->
-                            <div class="row">
-                                <div class="col-md-4 mb-3">
-                                    <label asp-for="DataEvento" class="form-label"></label>
-                                    <input asp-for="DataEvento" type="date" class="form-control" />
-                                    <span asp-validation-for="DataEvento" class="text-danger"></span>
-                                </div>
-
-                                <div class="col-md-4 mb-3">
-                                    <label asp-for="OraInizio" class="form-label"></label>
-                                    <input asp-for="OraInizio" type="time" class="form-control" />
-                                    <span asp-validation-for="OraInizio" class="text-danger"></span>
-                                </div>
-
-                                <div class="col-md-4 mb-3">
-                                    <label asp-for="OraFine" class="form-label"></label>
-                                    <input asp-for="OraFine" type="time" class="form-control" />
-                                    <span asp-validation-for="OraFine" class="text-danger"></span>
-                                </div>
-                            </div>
-
-                            <!-- Note interne e stato dell'evento -->
-                            <div class="row">
-                                <div class="col-md-7 mb-3">
-                                    <label asp-for="Note" class="form-label"></label>
-                                    <input asp-for="Note"
                                            class="form-control"
-                                           placeholder="note visibili solo sul db" />
-                                    <span asp-validation-for="Note" class="text-danger"></span>
+                                       placeholder="Queste note saranno visibili in dashboard" />
+
+                                <span asp-validation-for="NoteVisibili"
+                              class="text-danger">
+                                </span>
+                            </div>
+
+
+
+
+
+
+
+
+
+                            <!--
+                                DESCRIZIONE EVENTO
+
+                                MODIFICA: al posto del vecchio campo textarea Evento,
+                                ora utilizziamo un menu a tendina.
+
+                                ViewBag.Descrizioni viene caricato dal Controller
+                                interrogando la tabella Descrizioni.
+
+                                Il valore inviato al server è descrizioneID.
+                                Il testo visualizzato è il contenuto della descrizione.
+                            -->
+                                    <div class="mb-3">
+                                <label asp-for="descrizioneID" class="form-label">
+                            Descrizione evento
+                                </label>
+
+                                <select asp-for="descrizioneID"
+                                        asp-items="ViewBag.Descrizioni"
+                                        class="form-select">
+                                    <option value="">Seleziona una descrizione</option>
+                                </select>
+
+
+
+
+
+
+                            <span asp-validation-for="descrizioneID"
+                                  class="text-danger">
+                                    </span>
                                 </div>
 
-                               
-                                    <div class="col-md-5 mb-4">
-                                        <label asp-for="TipoMovimento" class="form-label"></label>
-                                        <select asp-for="TipoMovimento" class="form-select" required>
+                                <!--
+                                VETTORE
+
+                                MODIFICA: il vecchio campo testuale Vettore è stato
+                                sostituito da un menu a tendina.
+
+                                ViewBag.Vettori viene caricato dal Controller
+                                interrogando la tabella Vettori.
+
+                                Il valore inviato al server è vettoreID,
+                                mentre l'utente visualizza il nome del vettore.
+                            -->
+                            <div class="mb-3">
+                                <label asp-for="vettoreID" class="form-label">
+                                Vettore
+                                    </label>
+
+                                    <select asp-for="vettoreID"
+                                        asp-items="ViewBag.Vettori"
+                                        class="form-select">
+                                    <option value="">Seleziona un vettore</option>
+                                    </select>
+
+                                    <span asp-validation-for="vettoreID"
+                                  class="text-danger">
+                                </span>
+                                </div>
+
+                            <!-- DATA E ORARI DELL'EVENTO -->
+                                    <div class="row">
+
+                                    <div class="col-md-4 mb-3">
+                                    <label asp-for="DataEvento" class="form-label"></label>
+
+                                        <input asp-for="DataEvento"
+                                           type="date"
+                                       class="form-control" />
+
+                                <span asp-validation-for="DataEvento"
+                                      class="text-danger">
+                                    </span>
+                                    </div>
+
+                                    <div class="col-md-4 mb-3">
+                                    <label asp-for="OraInizio" class="form-label"></label>
+
+                                        <input asp-for="OraInizio"
+                                           type="time"
+                                       class="form-control" />
+
+                            <span asp-validation-for="OraInizio"
+                                          class="text-danger">
+                            </span>
+                            </div>
+
+                                <div class="col-md-4 mb-3">
+                                <label asp-for="OraFine" class="form-label"></label>
+
+                                <input asp-for="OraFine"
+                                           type="time"
+                                       class="form-control" />
+
+                                <span asp-validation-for="OraFine"
+                              class="text-danger">
+                                    </span>
+                            </div>
+
+                            </div>
+
+                                <!-- NOTE INTERNE -->
+                                    <div class="mb-3">
+                                <label asp-for="Note" class="form-label"></label>
+
+                                        <input asp-for="Note"
+                                               class="form-control"
+                                               placeholder="Note visibili solo sul database" />
+
+                                    <span asp-validation-for="Note"
+                                      class="text-danger">
+                                    </span>
+                                        </div>
+
+                                <!-- TIPO DI MOVIMENTO E STATO -->
+                            <div class="row">
+
+                                <!-- Tipo di movimento: IN oppure OUT -->
+                                    <div class="col-md-6 mb-3">
+                                    <label asp-for="TipoMovimento" class="form-label"></label>
+
+                                        <select asp-for="TipoMovimento"
+                                            class="form-select">
                                         <option value="">Seleziona...</option>
-                                        <option value="IN">IN</option>
+                                    <option value="IN">IN</option>
                                         <option value="OUT">OUT</option>
                                     </select>
-                                   
 
-
-                                </div>
-
-                                <div class="col-md-5 mb-4">
-                                    <label asp-for="Stato" class="form-label"></label>
-                                    <select asp-for="Stato"
-                                            asp-items="ViewBag.Stati"
-                                            class="form-select">
-                                        <option value="">Seleziona uno stato</option>
-                                    </select>
-                                    <span asp-validation-for="Stato" class="text-danger"></span>
-                                </div>
+                                    <span asp-validation-for="TipoMovimento"
+                                  class="text-danger">
+                                    </span>
                             </div>
 
-                            <!-- Azioni principali e ritorno alla dashboard -->
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-3 border-top">
-                                <a asp-controller="Home"
+                            <!-- Stato: gli elementi vengono caricati dal database -->
+                            <div class="col-md-6 mb-3">
+                                    <label asp-for="Stato" class="form-label"></label>
+
+                                <select asp-for="Stato"
+                                        asp-items="ViewBag.Stati"
+                                        class="form-select">
+                                    <option value="">Seleziona uno stato</option>
+                                </select>
+
+                                <span asp-validation-for="Stato"
+                                  class="text-danger">
+                                    </span>
+                                    </div>
+
+                            </div>
+
+                            <!-- PULSANTI DEL MODULO -->
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-3 border-top">
+
+                    <!-- Ritorno alla dashboard senza salvare -->
+                <a asp-controller="Home"
                                    asp-action="Index"
-                                   class="btn btn-outline-secondary">
-                                    Annulla - Vai alla dashboard
+           class="btn btn-outline-secondary">
+        Annulla - Vai alla dashboard
                                 </a>
 
-                                <button type="submit" class="btn btn-submit-green px-4">
-                                    Crea evento
-                                </button>
+        <!-- Invio del modulo al Controller -->
+            <button type="submit"
+                class="btn btn-submit-green px-4">
+            Crea evento
+            </button>
+
                             </div>
 
                         </form>
-                        </div>
+
                     </div>
                 </div>
 
-            </div>
-      @*   </div> *@
 
-        <!-- Logo JUNIORSOFT posizionato sotto la card -->
-        <footer class="text-center pb-3 mt-4">
-            <img src="~/images/logoJR.png"
+
+
+    </div>
+    </div>
+
+        <!-- Logo aziendale sotto la card -->
+<footer class="text-center pb-3 mt-4">
+<img src="~/images/logoJR.png"
                  alt="Logo JUNIORSOFT"
                  class="img-fluid"
-                 style="max-width: 260px; height: auto;" />
-        </footer>
-    </main>
+     style="max-width: 260px; height: auto;" />
+</footer>
 
-    <!-- Ordine richiesto: jQuery -> jQuery Validate -> Unobtrusive Validation -->
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
-    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+</main>
 
-    <!-- Ricerca asincrona dell'operatore a partire da almeno 2 caratteri -->
-    <script>
-            function inizializzaRicerca(inputId, risultatiId, usernameId) {
-                const input = document.getElementById(inputId);
-                const risultati = document.getElementById(risultatiId);
-                const username = document.getElementById(usernameId);
+<!--
+        SCRIPT DI VALIDAZIONE CLIENT-SIDE
 
-                // Esce se manca un elemento necessario
-                if (!input || !risultati || !username) {
-                    return;
-                }
+        jQuery deve essere caricato prima dei plugin di validazione.
+        Questi script permettono di verificare i campi del modulo
+        prima dell'invio al server.
+    -->
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
 
-                let timeout;
-
-                input.addEventListener("input", function () {
-                    // Annulla l'eventuale ricerca ancora in attesa
-                    clearTimeout(timeout);
-
-                    // Azzera l'operatore selezionato se il testo cambia
-                    username.value = "";
-                    risultati.innerHTML = "";
-                    risultati.style.display = "none";
-
-                    const termine = input.value.trim();
-
-                    // Avvia la ricerca solo da 2 caratteri in su
-                    if (termine.length < 2) {
-                        return;
-                    }
-
-                    // Attende 250 ms dall'ultima digitazione prima di interrogare il server
-                    timeout = setTimeout(async function () {
-                        try {
-                            const urlRicerca = '@Url.Action("Search", "Users")';
-
-                            // Richiede al server gli username corrispondenti
-                            const response = await fetch(
-                                `${urlRicerca}?term=${encodeURIComponent(termine)}`
-                            );
-
-                            if (!response.ok) {
-                                throw new Error("Errore durante la ricerca.");
-                            }
-
-                            const utenti = await response.json();
-
-                            // Ignora la risposta se nel frattempo il testo è cambiato
-                            if (input.value.trim() !== termine) {
-                                return;
-                            }
-
-                            risultati.innerHTML = "";
-
-                            if (!Array.isArray(utenti) || utenti.length === 0) {
-                                risultati.style.display = "none";
-                                return;
-                            }
-
-                            // Crea un suggerimento cliccabile per ogni username trovato
-                            utenti.forEach(function (utente) {
-                                const elemento = document.createElement("button");
-                                elemento.type = "button";
-                                elemento.className = "list-group-item list-group-item-action";
-                                elemento.textContent = utente;
-
-                                // Seleziona l'operatore e valorizza il campo inviato dal form
-                                elemento.addEventListener("click", function () {
-                                    input.value = utente;
-                                    username.value = utente;
-                                    risultati.style.display = "none";
-                                });
-
-                                risultati.appendChild(elemento);
-                            });
-
-                            risultati.style.display = "block";
-                        } catch (errore) {
-                            console.error(errore);
-                            risultati.innerHTML = "";
-                            risultati.style.display = "none";
-                        }
-                    }, 250);
-                });
-            }
-
-            // Attiva la ricerca nella pagina di creazione evento
-            inizializzaRicerca(
-                "ricercaUtente",
-                "risultatiRicerca",
-                "usernameRicerca"
-            );
-    </script>
 </body>
 </html>

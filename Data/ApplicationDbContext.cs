@@ -1,6 +1,6 @@
-﻿using GestionEventiMagazzino.Models;
+﻿
+using GestionEventiMagazzino.Models;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection.Emit;
 
 namespace GestionEventiMagazzino.Data
 {
@@ -9,28 +9,45 @@ namespace GestionEventiMagazzino.Data
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
         }
+
         public DbSet<User> Users { get; set; }
         public DbSet<EventoMagazzino> Events { get; set; }
-
         public DbSet<StatoEvento> StatiEventi { get; set; }
+
+        public DbSet<Vettore> Vettori { get; set; }
+        public DbSet<Descrizione> Descrizioni { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            base.OnModelCreating(modelBuilder); //OnModelCreating: definisce le due relazioni tra le tabelle.
+            base.OnModelCreating(modelBuilder);
 
-            //relazione User -> Eventi
+            // Relazione User -> Eventi
             modelBuilder.Entity<EventoMagazzino>()
                 .HasOne(e => e.utente)
                 .WithMany()
                 .HasForeignKey(e => e.username)
-                .OnDelete(DeleteBehavior.Restrict); //Questo impedirà di eliminare un utente o uno stato ancora utilizzato da un evento.
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Relazione StatoEvento -> Eventi
             modelBuilder.Entity<EventoMagazzino>()
                 .HasOne(e => e.statoDettaglio)
                 .WithMany()
                 .HasForeignKey(e => e.stato)
-                .OnDelete(DeleteBehavior.Restrict); //Questo impedirà di eliminare un utente o uno stato ancora utilizzato da un evento.
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Relazione Vettore -> Eventi
+            modelBuilder.Entity<EventoMagazzino>()
+                .HasOne(e => e.vettoreDettaglio)
+                .WithMany()
+                .HasForeignKey(e => e.vettoreID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Relazione Descrizione -> Eventi
+            modelBuilder.Entity<EventoMagazzino>()
+                .HasOne(e => e.descrizioneDettaglio)
+                .WithMany()
+                .HasForeignKey(e => e.descrizioneID)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Inserimento degli stati iniziali
             modelBuilder.Entity<StatoEvento>().HasData(
@@ -54,9 +71,7 @@ namespace GestionEventiMagazzino.Data
                     statEvent = "CHIUSO",
                     descrEvento = "Evento concluso"
                 }
-                    );
+            );
         }
     }
 }
-
-    

@@ -1,6 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations; //serve per vincoli tipo required
+﻿
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Reflection.Metadata; //serve per vincoli tipo foreign key e tipo colonna
 
 namespace GestionEventiMagazzino.Models
 {
@@ -27,8 +27,16 @@ namespace GestionEventiMagazzino.Models
         public TimeOnly oraFine { get; set; }
 
         [Required]
-        [Column(TypeName = "nvarchar(max)")]
-        public string evento { get; set; }
+        public int descrizioneID { get; set; }
+
+        [ForeignKey("descrizioneID")]
+        public Descrizione descrizioneDettaglio { get; set; }
+
+        [Required]
+        public int vettoreID { get; set; }
+
+        [ForeignKey("vettoreID")]
+        public Vettore vettoreDettaglio { get; set; }
 
         [Required]
         [Column(TypeName = "varchar(20)")]
@@ -38,7 +46,7 @@ namespace GestionEventiMagazzino.Models
         public string? noteVisibili { get; set; }
 
         [MaxLength(255)]
-        public string? note { get; set; } //nullable
+        public string? note { get; set; }
 
         [ForeignKey("stato")]
         public StatoEvento statoDettaglio { get; set; }
@@ -46,7 +54,6 @@ namespace GestionEventiMagazzino.Models
         [Required]
         [StringLength(3)]
         [Column(TypeName = "varchar(3)")]
-        public string tipoMovimento { get; set; } //get e set servono ad EF per mappare i campi del db
-
+        public string tipoMovimento { get; set; }
     }
 }

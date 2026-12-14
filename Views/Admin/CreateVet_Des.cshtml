@@ -1,0 +1,210 @@
+﻿
+@model GestionEventiMagazzino.ViewModels.CreateVet_DesViewModel
+
+@{
+    ViewData["Title"] = "Gestione vettori e descrizioni";
+}
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Gestione vettori e descrizioni - JUNIORSOFT</title>
+
+    <!-- Bootstrap per la struttura e lo stile dei componenti -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <style>
+            /* Palette verde aziendale */
+            :root {
+                --verde-principale: #0e6b47;
+                --verde-scuro: #084c32;
+                --verde-sfondo: #eaf2ec;
+                --bordo-card: #cfe0d5;
+            }
+
+            /* Sfondo generale della pagina */
+            body {
+                min-height: 100vh;
+                margin: 0;
+                background-color: var(--verde-sfondo);
+                border-bottom: 8px solid var(--verde-principale);
+            }
+
+            /* Fascia decorativa superiore */
+            .top-accent-bar {
+                height: 6px;
+                background-color: var(--verde-principale);
+            }
+
+            /* Contenitore centrale */
+            .page-container {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: calc(100vh - 14px);
+                padding: 30px 15px;
+            }
+
+            /* Card principale */
+            .form-card {
+                width: 100%;
+                max-width: 550px;
+                overflow: hidden;
+                background-color: #ffffff;
+                border: 1px solid var(--bordo-card);
+                border-radius: 12px;
+                box-shadow: 0 6px 20px rgba(8, 76, 50, 0.08);
+            }
+
+            /* Intestazione della card */
+            .form-header {
+                padding: 20px 25px;
+                color: #ffffff;
+                background-color: var(--verde-principale);
+            }
+
+                .form-header h4 {
+                    margin: 0;
+                    font-weight: 700;
+                }
+
+            /* Corpo del form */
+            .form-body {
+                padding: 30px;
+            }
+
+            .form-label {
+                color: #1b2a22;
+                font-weight: 600;
+            }
+
+            /* Evidenziazione dei campi selezionati */
+            .form-control:focus {
+                border-color: var(--verde-principale);
+                box-shadow: 0 0 0 0.2rem rgba(14, 107, 71, 0.18);
+            }
+
+            /* Pulsante Salva */
+            .btn-save {
+                color: #ffffff;
+                font-weight: 600;
+                background-color: var(--verde-principale);
+                border-color: var(--verde-principale);
+            }
+
+                .btn-save:hover,
+                .btn-save:focus {
+                    color: #ffffff;
+                    background-color: var(--verde-scuro);
+                    border-color: var(--verde-scuro);
+                }
+
+            /* Logo aziendale */
+            .company-logo {
+                display: block;
+                width: 100%;
+                max-width: 220px;
+                height: auto;
+                margin: 30px auto 0;
+            }
+    </style>
+</head>
+
+<body>
+
+    <div class="top-accent-bar"></div>
+
+    <main class="page-container">
+
+        <div class="form-card">
+
+            <!-- Intestazione -->
+            <div class="form-header">
+                <h4>Gestione vettori e descrizioni</h4>
+            </div>
+
+            <div class="form-body">
+
+                <!-- Messaggio mostrato dopo il salvataggio -->
+                @if (TempData["MessaggioSuccesso"] != null)
+                {
+                    <div class="alert alert-success">
+                        @TempData["MessaggioSuccesso"]
+                    </div>
+                }
+
+                <!-- Riepilogo degli eventuali errori di validazione -->
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <form asp-controller="Admin"
+                      asp-action="CreateVet_Des"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <!-- Inserimento di un nuovo vettore -->
+                    <div class="mb-4">
+                        <label asp-for="NomeVettore" class="form-label"></label>
+
+                        <input asp-for="NomeVettore"
+                               class="form-control"
+                               placeholder="Inserisci il nome del vettore"
+                               maxlength="30" />
+
+                        <span asp-validation-for="NomeVettore"
+                              class="text-danger"></span>
+                    </div>
+
+                    <!-- Inserimento di una nuova descrizione -->
+                    <div class="mb-4">
+                        <label asp-for="Descrizione" class="form-label"></label>
+
+                        <input asp-for="Descrizione"
+                               class="form-control"
+                               placeholder="Inserisci la nuova descrizione"
+                               maxlength="255" />
+
+                        <span asp-validation-for="Descrizione"
+                              class="text-danger"></span>
+                    </div>
+
+                    <!-- Pulsanti di navigazione e salvataggio -->
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <a asp-controller="Admin"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary">
+                            Indietro
+                        </a>
+
+                        <button type="submit" class="btn btn-save px-4">
+                            Salva
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <!-- Logo aziendale -->
+                <footer>
+                    <img src="~/images/logoJR.png"
+                         alt="Logo JUNIORSOFT"
+                         class="company-logo" />
+                </footer>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Script necessari per la validazione lato client -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+
+</body>
+</html>

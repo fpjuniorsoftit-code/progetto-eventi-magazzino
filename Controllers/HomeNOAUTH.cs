@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using GestionEventiMagazzino.Models;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 namespace GestionEventiMagazzino.Controllers
 {
     public class HomeNOAUTH : Controller
@@ -17,7 +18,7 @@ namespace GestionEventiMagazzino.Controllers
             }
 
         [Route("noLogin")] //CONSENTE ACCESSO AI NON AUTENTICATI(quando nel browser inserisco /nologin mi esce la dashboard)
-            public async Task<IActionResult> Index(DateOnly? data,DateOnly? dataInizio,DateOnly? dataFine, string? stato, string? username, int page = 1, int pageSize = 20)
+            public async Task<IActionResult> Index(DateOnly? dataInizio,DateOnly? dataFine, string? stato, string? username, int page = 1, int pageSize = 20)
             {
                 DateOnly oggi = DateOnly.FromDateTime(DateTime.Today);
                 DateOnly ieri = oggi.AddDays(-1);
@@ -25,20 +26,22 @@ namespace GestionEventiMagazzino.Controllers
 
                 // Dimensione pagina sicura (almeno 1 elemento)
                 int dimensionePagina = Math.Max(1, pageSize);
-
-                var query = context.Events
+            // Query principale: vengono caricate anche le relazioni necessarie
+            // per visualizzare descrizione, vettore, stato e operatore.
+            var query = context.Events
                     .AsNoTracking()
                     .Include(e => e.statoDettaglio)
                     .Include(e => e.utente)
+                    .Include(e => e.descrizioneDettaglio) // Nuova relazione Descrizione.
+                    .Include(e => e.vettoreDettaglio)// Nuova relazione Vettore.
                     .AsQueryable();
 
                 // Senza filtri attivi mostra la finestra standard: ieri, oggi e prossimi 5 giorni (7 giorni totali)
-                if (data == null && string.IsNullOrWhiteSpace(stato) && string.IsNullOrWhiteSpace(username))
+                if (dataInizio == null && dataFine == null && string.IsNullOrWhiteSpace(stato) && string.IsNullOrWhiteSpace(username))
                 {
                     query = query.Where(e => e.dataEvento >= ieri && e.dataEvento <= limite);
                 }
-
-            //filtri per data
+            // FILTRI PER DATA.
             if (dataInizio.HasValue)
                 query = query.Where(e => e.dataEvento >= dataInizio.Value);
 
@@ -47,9 +50,9 @@ namespace GestionEventiMagazzino.Controllers
 
 
             //// Applica il filtro per data se impostato
-            //if (data != null)
+            //if (dataInizio != null)
             //{
-            //    query = query.Where(e => e.dataEvento == data.Value);
+            //    query = query.Where(e => e.dataEvento == dataInizio.Value);
             //}
 
             // Applica il filtro per stato se impostato
@@ -87,9 +90,9 @@ namespace GestionEventiMagazzino.Controllers
 
                 // Mantiene i filtri attivi nella vista
                 //ViewBag.DataFiltro = data?.ToString("yyyy-MM-dd");
-            ViewBag.DataInizio = dataInizio?.ToString("yyyy-MM-dd");
-            ViewBag.DataFine = dataFine?.ToString("yyyy-MM-dd");
-            ViewBag.StatoFiltro = stato;
+                ViewBag.DataInizio = dataInizio?.ToString("yyyy-MM-dd");
+                ViewBag.DataFine = dataFine?.ToString("yyyy-MM-dd");
+                ViewBag.StatoFiltro = stato;
                 ViewBag.UsernameFiltro = username;
 
                 // Passa i dati di paginazione a Index e _RigheEventi
@@ -102,9 +105,15 @@ namespace GestionEventiMagazzino.Controllers
                     return PartialView("RigheEventiNOAUTH", eventiPagina);
                 }
 
-                // Altrimenti restituisce la pagina completa della dashboard
-                return View(eventiPagina);
+            //// DEBUG : verifica i valori delle date ricevute dal filtro.
+            //Console.WriteLine($"Data iniziale ricevuta: {dataInizio}");
+            //Console.WriteLine($"Data finale ricevuta: {dataFine}");
+
+            // Altrimenti restituisce la pagina completa della dashboard
+            return View(eventiPagina);
+
             }
+        
         }
     }
 

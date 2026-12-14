@@ -1,6 +1,7 @@
 ﻿@model List<GestionEventiMagazzino.Models.EventoMagazzino>
 
 @{
+    // Recupera i dati della paginazione passati dal controller.
     var totalPages = Math.Max(1, ViewBag.TotalPages as int? ?? 1);
     var currentPage = Math.Max(1, ViewBag.CurrentPage as int? ?? 1);
 }
@@ -8,28 +9,29 @@
 <tbody id="righeEventi"
        data-total-pages="@totalPages"
        data-current-page="@currentPage">
+
     @if (Model != null)
     {
         foreach (var evento in Model)
         {
-            // Combina la data e l'ora di inizio dell'evento
+            // Combina la data e l'ora di inizio dell'evento.
             DateTime inizioEvento = evento.dataEvento.ToDateTime(evento.oraInizio);
 
-            // Recupera data e ora attuali
+            // Recupera data e ora attuali.
             DateTime adesso = DateTime.Now;
 
-            // La riga rimane neutra di default
+            // La riga rimane neutra di default.
             string classeRiga = "";
 
-            // Applica colori temporali solo agli eventi sospesi
+            // Applica i colori temporali esclusivamente agli eventi sospesi.
             if (evento.stato == "SOSPESO")
             {
-                // Se l'ora di inizio è passata, la riga diventa rossa
+                // Se l'ora di inizio è passata, la riga diventa rossa.
                 if (inizioEvento < adesso)
                 {
                     classeRiga = "riga-evento-passato";
                 }
-                // Se manca un'ora o meno, la riga diventa arancione
+                // Se manca un'ora o meno, la riga diventa arancione.
                 else if (inizioEvento <= adesso.AddHours(1))
                 {
                     classeRiga = "riga-evento-imminente";
@@ -37,25 +39,47 @@
             }
 
             <tr class="@classeRiga">
-                <td>@evento.evento</td>
+
+                <!-- MODIFICA: usa la descrizione collegata tramite descrizioneID -->
+                <td>@evento.descrizioneDettaglio?.descrizione</td>
+
+
+                <!-- MODIFICA: mostra il nome del vettore collegato tramite vettoreID -->
+              
+                <td class="text-center">
+                    <strong>
+                    @evento.vettoreDettaglio?.nomeVettore
+                    </strong>
+                </td>
+
+                <!-- Tipo di movimento IN / OUT -->
                 <td>
                     @{
                         string classeTipoMovimento = evento.tipoMovimento switch
                         {
-
-
                             "IN" => "IN",
                             "OUT" => "OUT",
-                            _ => "" //se il campo è vuoto
+                            _ => ""
                         };
                     }
+
                     <span class="@classeTipoMovimento">
                         @evento.tipoMovimento
                     </span>
                 </td>
+
+            
+
+                <!-- Data dell'evento -->
                 <td>@evento.dataEvento.ToString("dd/MM/yyyy")</td>
+
+                <!-- Ora di inizio -->
                 <td>@evento.oraInizio.ToString("HH:mm")</td>
+
+                <!-- Ora di fine -->
                 <td>@evento.oraFine.ToString("HH:mm")</td>
+
+                <!-- Stato dell'evento -->
                 <td>
                     @{
                         string classeStato = evento.stato switch
@@ -67,28 +91,22 @@
                             _ => ""
                         };
                     }
+
                     <span class="@classeStato">
                         @evento.statoDettaglio?.descrEvento
                     </span>
                 </td>
+
+                <!-- Operatore assegnato -->
                 <td class="text-center">
                     <strong>@evento.utente?.username</strong>
                 </td>
+
+                <!-- Note visibili sulla dashboard -->
                 <td>@evento.noteVisibili</td>
 
-               @*PULSANTE MODIFICA*@
-@*                 @if (User.IsInRole("Admin"))
-                {
-                    <td>
-                        <a asp-controller="Events"
-                           asp-action="Update"
-                           asp-route-id="@evento.eventoID"
-                           class="btn btn-danger btn-sm">
-                            Modifica
-                        </a>
-                    </td>
-                } *@
             </tr>
         }
     }
+
 </tbody>

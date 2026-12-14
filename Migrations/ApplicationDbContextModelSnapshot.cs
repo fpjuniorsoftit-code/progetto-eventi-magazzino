@@ -22,6 +22,24 @@ namespace GestionEventiMagazzino.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("GestionEventiMagazzino.Models.Descrizione", b =>
+                {
+                    b.Property<int>("descrizioneID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("descrizioneID"));
+
+                    b.Property<string>("descrizione")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("descrizioneID");
+
+                    b.ToTable("Descrizioni");
+                });
+
             modelBuilder.Entity("GestionEventiMagazzino.Models.EventoMagazzino", b =>
                 {
                     b.Property<int>("eventoID")
@@ -33,9 +51,8 @@ namespace GestionEventiMagazzino.Migrations
                     b.Property<DateOnly>("dataEvento")
                         .HasColumnType("date");
 
-                    b.Property<string>("evento")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("descrizioneID")
+                        .HasColumnType("int");
 
                     b.Property<string>("note")
                         .HasMaxLength(255)
@@ -67,11 +84,18 @@ namespace GestionEventiMagazzino.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int>("vettoreID")
+                        .HasColumnType("int");
+
                     b.HasKey("eventoID");
+
+                    b.HasIndex("descrizioneID");
 
                     b.HasIndex("stato");
 
                     b.HasIndex("username");
+
+                    b.HasIndex("vettoreID");
 
                     b.ToTable("Events");
                 });
@@ -144,8 +168,32 @@ namespace GestionEventiMagazzino.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("GestionEventiMagazzino.Models.Vettore", b =>
+                {
+                    b.Property<int>("vettoreID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("vettoreID"));
+
+                    b.Property<string>("nomeVettore")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("vettoreID");
+
+                    b.ToTable("Vettori");
+                });
+
             modelBuilder.Entity("GestionEventiMagazzino.Models.EventoMagazzino", b =>
                 {
+                    b.HasOne("GestionEventiMagazzino.Models.Descrizione", "descrizioneDettaglio")
+                        .WithMany()
+                        .HasForeignKey("descrizioneID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("GestionEventiMagazzino.Models.StatoEvento", "statoDettaglio")
                         .WithMany()
                         .HasForeignKey("stato")
@@ -158,9 +206,19 @@ namespace GestionEventiMagazzino.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("GestionEventiMagazzino.Models.Vettore", "vettoreDettaglio")
+                        .WithMany()
+                        .HasForeignKey("vettoreID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("descrizioneDettaglio");
+
                     b.Navigation("statoDettaglio");
 
                     b.Navigation("utente");
+
+                    b.Navigation("vettoreDettaglio");
                 });
 #pragma warning restore 612, 618
         }

@@ -1,3 +1,4 @@
+
 using GestionEventiMagazzino.Data;
 using GestionEventiMagazzino.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -6,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GestionEventiMagazzino.Controllers
 {
-    [Authorize] // Solo gli utenti autenticati possono accedere alla dashboard
+    [Authorize] // Solo gli utenti autenticati possono accedere alla dashboard.
     public class HomeController : Controller
     {
         private readonly ApplicationDbContext context;
@@ -16,58 +17,57 @@ namespace GestionEventiMagazzino.Controllers
             this.context = context;
         }
 
-        public async Task<IActionResult> Index(DateOnly? dataInizio, DateOnly? dataFine,string? stato, string? username, int page = 1, int pageSize = 20)
+        public async Task<IActionResult> Index(
+            DateOnly? dataInizio,
+            DateOnly? dataFine,
+            string? stato,
+            string? username,
+            string? vettore,
+            int page = 1,
+            int pageSize = 20)
         {
-            DateOnly oggi = DateOnly.FromDateTime(DateTime.Today);
-            //DateOnly ieri = oggi.AddDays(-1);
-            //DateOnly limite = oggi.AddDays(5);
-
-            // Dimensione pagina sicura (almeno 1 elemento)
+            // Impedisce che la dimensione della pagina sia inferiore a 1.
             int dimensionePagina = Math.Max(1, pageSize);
 
+            // Query principale: vengono caricate anche le relazioni necessarie
+            // per visualizzare descrizione, vettore, stato e operatore.
             var query = context.Events
                 .AsNoTracking()
                 .Include(e => e.statoDettaglio)
                 .Include(e => e.utente)
+                .Include(e => e.descrizioneDettaglio) // Nuova relazione Descrizione.
+                .Include(e => e.vettoreDettaglio)     // Nuova relazione Vettore.
                 .AsQueryable();
 
-            // Senza filtri attivi mostra la finestra standard: ieri, oggi e prossimi 5 giorni (7 giorni totali)
-            //if (data == null && string.IsNullOrWhiteSpace(stato) && string.IsNullOrWhiteSpace(username))
-            //{
-            //    query = query.Where(e => e.dataEvento >= ieri && e.dataEvento <= limite);
-            //}
-
-            //// Applica il filtro per data singolo se impostato
-            //if (data != null)
-            //{
-            //    query = query.Where(e => e.dataEvento == data.Value);
-            //}
-
-            //filtri per data
+            // FILTRI PER DATA.
             if (dataInizio.HasValue)
                 query = query.Where(e => e.dataEvento >= dataInizio.Value);
 
             if (dataFine.HasValue)
                 query = query.Where(e => e.dataEvento <= dataFine.Value);
 
-            // Applica il filtro per stato se impostato
+            // FILTRO PER STATO.
             if (!string.IsNullOrWhiteSpace(stato))
-            {
                 query = query.Where(e => e.stato == stato);
-            }
 
-            // Applica il filtro per operatore se impostato
+            // FILTRO PER OPERATORE.
             if (!string.IsNullOrWhiteSpace(username))
-            {
                 query = query.Where(e => e.username == username);
-            }
 
-            // Calcola il totale degli eventi filtrati e il numero complessivo di pagine (almeno 1)
+            // Non viene applicato alcun intervallo temporale predefinito:
+            // la dashboard normale mostra tutti gli eventi, salvo filtri scelti.
+
+            // Calcola il numero totale di eventi e delle pagine.
             int totaleEventi = await query.CountAsync();
-            int totalPages = Math.Max(1, (int)Math.Ceiling(totaleEventi / (double)dimensionePagina));
+
+            int totalPages = Math.Max(
+                1,
+                (int)Math.Ceiling(totaleEventi / (double)dimensionePagina));
+
+            // Mantiene la pagina richiesta entro i limiti disponibili.
             int paginaCorrente = Math.Clamp(page, 1, totalPages);
 
-            // Recupera solo gli eventi della pagina richiesta con ordinamento stabile
+            // Recupera gli eventi della pagina, con ordinamento stabile.
             var eventiPagina = await query
                 .OrderBy(e => e.dataEvento)
                 .ThenBy(e => e.oraInizio)
@@ -76,31 +76,30 @@ namespace GestionEventiMagazzino.Controllers
                 .Take(dimensionePagina)
                 .ToListAsync();
 
-            // Elenco username per il modale di filtro operatore
+            // Carica gli operatori disponibili per il filtro della dashboard.
             ViewBag.Utenti = await context.Users
                 .AsNoTracking()
                 .OrderBy(u => u.username)
                 .Select(u => u.username)
                 .ToListAsync();
 
-            // Mantiene i filtri attivi nella vista
-            //ViewBag.DataFiltro = data?.ToString("yyyy-MM-dd");
+            // Mantiene i filtri selezionati nella vista.
             ViewBag.DataInizio = dataInizio?.ToString("yyyy-MM-dd");
             ViewBag.DataFine = dataFine?.ToString("yyyy-MM-dd");
             ViewBag.StatoFiltro = stato;
             ViewBag.UsernameFiltro = username;
 
-            // Passa i dati di paginazione a Index e _RigheEventi
+            // Passa alla vista i dati necessari per la paginazione.
             ViewBag.CurrentPage = paginaCorrente;
             ViewBag.TotalPages = totalPages;
 
-            // Se la richiesta arriva via fetch/AJAX, restituisce solo le righe parziali
+            // Le richieste AJAX ricevono soltanto le righe aggiornate.
             if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
             {
                 return PartialView("_RigheEventi", eventiPagina);
             }
 
-            // Altrimenti restituisce la pagina completa della dashboard
+            // Le richieste normali ricevono la dashboard completa.
             return View(eventiPagina);
         }
     }
