@@ -42,7 +42,7 @@ namespace GestionEventiMagazzino.Controllers
                 if (User.IsInRole("Admin"))
                     return RedirectToAction("Index", "Admin");
 
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "HomeNOAUTH");
             }
 
             return View(new LoginViewModel { ReturnUrl = returnUrl });
@@ -101,7 +101,7 @@ namespace GestionEventiMagazzino.Controllers
             if (utente.IsAdmin)
                 return RedirectToAction("Index", "Admin");
                 
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "HomeNOAUTH");
         }
 
         // Logout

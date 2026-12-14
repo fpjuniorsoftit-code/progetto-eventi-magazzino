@@ -104,7 +104,14 @@
 
                 <!-- Note visibili sulla dashboard -->
                 <td>@evento.noteVisibili</td>
-
+                <td>
+                    <a asp-controller="Events"
+                       asp-action="Update"
+                       asp-route-id="@evento.eventoID"
+                       class="btn btn-danger btn-sm">
+                        Modifica
+                    </a>
+                </td>
             </tr>
         }
     }

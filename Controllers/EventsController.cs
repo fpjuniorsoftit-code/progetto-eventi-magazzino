@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GestionEventiMagazzino.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    
     public class EventsController : Controller
     {
         private readonly ApplicationDbContext context;
@@ -29,6 +29,7 @@ namespace GestionEventiMagazzino.Controllers
 
         // Mostra il modulo di creazione
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create()
         {
             await CaricaListeAsync();
@@ -39,6 +40,7 @@ namespace GestionEventiMagazzino.Controllers
         // Riceve i dati del modulo di creazione
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create(EventoCreateViewModel model)
         {
             if (!ModelState.IsValid)
@@ -181,8 +183,38 @@ namespace GestionEventiMagazzino.Controllers
         // Riceve i dati del modulo di modifica
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize] //solo autenticati
         public async Task<IActionResult> Update(int id, EventoCreateViewModel model)
         {
+
+
+            //controllo per utente NOADM
+            if(!User.IsInRole("Admin"))
+            {
+                //verifica che lo stato esiste nella tabella statiEventi
+                if(string.IsNullOrWhiteSpace(model.Stato)||
+                    !await context.StatiEventi.AnyAsync(s=>s.statEvent == model.Stato))
+                {
+                    return BadRequest("Stato non valido");
+                }
+                //recupera l'evento dal DB usando l'ID ricevuto nell'URL
+                var eventoUtente = await context.Events.FirstOrDefaultAsync(e => e.eventoID == id);
+
+                if (eventoUtente == null)
+                    return NotFound();
+
+                //modifica solo lo stato
+                eventoUtente.stato = model.Stato;
+
+                await context.SaveChangesAsync();
+
+                //aggiorno le dashboard collegate a signalR.
+                await hubContext.Clients.All.SendAsync("AggiornaEventi");
+
+                return RedirectToAction("Index", "HomeNOAUTH");
+
+            }
+
             if (!ModelState.IsValid)
             {
                 // MODIFICA: ricarico le liste in caso di validazione fallita.

@@ -13,10 +13,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Gestione Eventi Magazzino</title>
-    <!-- Collegamento al file CSS personalizzato -->
-    <link rel="stylesheet" href="~/css/personalizzazione.css" />
-    <!-- Bootstrap CSS locale: compatibile con rete aziendale offline -->
+    <!-- Bootstrap viene caricato prima del CSS personalizzato, così le regole dell'applicazione possono sovrascriverlo. -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/personalizzazione.css" />
 
     <style>
             /* Palette verde e bianco coerente con il resto dell'applicazione */
@@ -95,6 +94,59 @@
                 white-space: nowrap;
                 vertical-align: middle;
             }
+
+            
+            /* Tabella a larghezza piena con colonne proporzionate. */
+            .table-eventi {
+                width: 100%;
+                table-layout: fixed;
+            }
+
+                /* La colonna Evento riceve più spazio per rendere leggibili le descrizioni. */
+                .table-eventi th:nth-child(1),
+                .table-eventi td:nth-child(1) {
+                    width: 36%;
+                    overflow-wrap: anywhere;
+                }
+
+                /* Le colonne brevi vengono ristrette per lasciare spazio a Evento. */
+                .table-eventi th:nth-child(2), .table-eventi td:nth-child(2) {
+                    width: 10%;
+                }
+                /* Vettore */
+                .table-eventi th:nth-child(3), .table-eventi td:nth-child(3) {
+                    width: 4%;
+                }
+                /* TM */
+                .table-eventi th:nth-child(4), .table-eventi td:nth-child(4) {
+                    width: 8%;
+                }
+                /* Data */
+                .table-eventi th:nth-child(5), .table-eventi td:nth-child(5) {
+                    width: 7%;
+                }
+                /* Ora inizio */
+                .table-eventi th:nth-child(6), .table-eventi td:nth-child(6) {
+                    width: 7%;
+                }
+                /* Ora fine */
+                .table-eventi th:nth-child(7), .table-eventi td:nth-child(7) {
+                    width: 9%;
+                }
+                /* Stato */
+                .table-eventi th:nth-child(8), .table-eventi td:nth-child(8) {
+                    width: 6%;
+                    text-align: left;
+                }
+                /* Operatore */
+                .table-eventi th:nth-child(9), .table-eventi td:nth-child(9) {
+                    width: 8%;
+                }
+                /* Note */
+                .table-eventi th:nth-child(10), .table-eventi td:nth-child(10) {
+                    width: 5%;
+                }
+            /* Azioni */
 
             /* Pulsante filtro non attivo: sfondo chiaro e icona verde ben leggibile */
             .btn-filtro-inattivo {
@@ -175,15 +227,13 @@
         <div class="dashboard-card">
             <div class="dashboard-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <h5 class="dashboard-subtitle mb-0">
-                     Eventi (Tutti) @*PER DASHBOARD SU PC CLIENT, SI VEDRANNO TUTTI GLI EVENTI*@
+                    Eventi (Tutti) @*PER DASHBOARD SU PC CLIENT, SI VEDRANNO TUTTI GLI EVENTI*@
                 </h5>
 
                 <div class="d-flex align-items-center gap-2">
-                    <!-- Indicatore pagina corrente / totale pagine (es. "1 / 4") -->
-                    <span id="indicatorePagina"
-                          class="indicatore-paginazione"
-                          title="Paginazione automatica eventi">
-                        @paginaIniziale / @totalePagineIniziale
+                    <!-- Indica la pagina corrente; la navigazione è manuale. -->
+                    <span class="indicatore-paginazione" title="Pagina corrente">
+                        Pagina @paginaIniziale di @totalePagineIniziale
                     </span>
 
                     <!-- Pulsante rapido per azzerare i filtri attivi -->
@@ -207,7 +257,7 @@
 
                            
                             <th>TM</th>
-                        
+
                             <th>
                                 Data
                                 <!-- Filtro data: evidenziato in giallo se attivo -->
@@ -263,10 +313,64 @@
                         </tr>
                     </thead>
 
-                    <!-- Righe caricate tramite partial view e aggiornate da SignalR e paginazione automatica -->
+                    <!-- Righe della pagina corrente, renderizzate dal server tramite partial view. -->
                     @await Html.PartialAsync("_RigheEventi", Model)
                 </table>
             </div>
+
+            <!-- Paginazione manuale: cambia pagina solo quando l'utente seleziona un pulsante. -->
+            @if (totalePagineIniziale > 1)
+            {
+                <nav class="d-flex justify-content-center align-items-center flex-wrap gap-2 p-3"
+                     aria-label="Paginazione eventi">
+                    <!-- Mantiene i filtri attivi passando i relativi parametri a ogni pagina. -->
+                    @if (paginaIniziale > 1)
+                    {
+                        <a class="btn btn-outline-success btn-sm" asp-controller="Home" asp-action="Index"
+                           asp-route-page="@(paginaIniziale - 1)" asp-route-pageSize="20"
+                           asp-route-dataInizio="@ViewBag.DataInizio" asp-route-dataFine="@ViewBag.DataFine"
+                           asp-route-stato="@ViewBag.StatoFiltro" asp-route-username="@ViewBag.UsernameFiltro">
+                            &laquo; Precedente
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="btn btn-outline-secondary btn-sm disabled">&laquo; Precedente</span>
+                    }
+
+                    <!-- Mostra un pulsante per ogni pagina disponibile. -->
+                    @for (int numeroPagina = 1; numeroPagina <= totalePagineIniziale; numeroPagina++)
+                    {
+                        if (numeroPagina == paginaIniziale)
+                        {
+                            <span class="btn btn-success btn-sm active" aria-current="page">@numeroPagina</span>
+                        }
+                        else
+                        {
+                            <a class="btn btn-outline-success btn-sm" asp-controller="Home" asp-action="Index"
+                               asp-route-page="@numeroPagina" asp-route-pageSize="20"
+                               asp-route-dataInizio="@ViewBag.DataInizio" asp-route-dataFine="@ViewBag.DataFine"
+                               asp-route-stato="@ViewBag.StatoFiltro" asp-route-username="@ViewBag.UsernameFiltro">
+                                @numeroPagina
+                            </a>
+                        }
+                    }
+
+                    @if (paginaIniziale < totalePagineIniziale)
+                    {
+                        <a class="btn btn-outline-success btn-sm" asp-controller="Home" asp-action="Index"
+                           asp-route-page="@(paginaIniziale + 1)" asp-route-pageSize="20"
+                           asp-route-dataInizio="@ViewBag.DataInizio" asp-route-dataFine="@ViewBag.DataFine"
+                           asp-route-stato="@ViewBag.StatoFiltro" asp-route-username="@ViewBag.UsernameFiltro">
+                            Successiva &raquo;
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="btn btn-outline-secondary btn-sm disabled">Successiva &raquo;</span>
+                    }
+                </nav>
+            }
         </div>
 
     </main>
@@ -429,169 +533,17 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-            // Gestisce la paginazione "1 / N" con rotazione automatica a timer.
-            // Se c'è o rimane una sola pagina, la rotazione non parte o si ferma.
-            function gestisciPaginazioneAuto({
-                contenitoreRigheId,          // id dell'elemento HTML dove inserire le righe
-                indicatoreId,                // id dell'elemento HTML dove scrivere "1 / N"
-                urlBase,                     // URL del server (preserva eventuali filtri attivi)
-                paginaIniziale = 1,          // pagina da cui partire
-                totalePagineIniziale = 1,    // quante pagine ci sono all'inizio
-                intervalloMs = 10000         // ogni quanti millisecondi cambiare pagina (10000 = 10 secondi)
-            }) {
-                const contenitore = document.getElementById(contenitoreRigheId);
-                const indicatore = document.getElementById(indicatoreId);
-
-                if (!contenitore || !urlBase) {
-                    return null;
-                }
-
-                let paginaCorrente = Math.max(1, paginaIniziale);
-                let totalePagine = Math.max(1, totalePagineIniziale);
-                let timer = null;
-                let caricamentoInCorso = false;
-
-                // Scrive "pagina corrente / totale" (es. "2 / 4") nell'indicatore
-                function aggiornaIndicatore() {
-                    if (indicatore) {
-                        indicatore.textContent = `${paginaCorrente} / ${totalePagine}`;
-                    }
-                }
-
-                // Ferma il timer, se è attivo
-                function fermaTimer() {
-                    if (timer !== null) {
-                        clearInterval(timer);
-                        timer = null;
-                    }
-                }
-
-                // Avvia il timer di rotazione solo se ci sono almeno 2 pagine
-                function avviaTimerSeNecessario() {
-                    fermaTimer();
-
-                    if (totalePagine <= 1) {
-                        return;
-                    }
-
-                    timer = setInterval(() => {
-                        if (totalePagine <= 1) {
-                            fermaTimer();
-                            return;
-                        }
-
-                        const prossimaPagina = paginaCorrente >= totalePagine ? 1 : paginaCorrente + 1;
-                        caricaPagina(prossimaPagina);
-                    }, intervalloMs);
-                }
-
-                // Aggiunge o aggiorna il parametro ?page=N mantenendo eventuali filtri già presenti nell'URL
-                function costruisciUrlPagina(numeroPagina) {
-                    const url = new URL(urlBase, window.location.origin);
-                    url.searchParams.set("page", String(numeroPagina));
-                    return url.toString();
-                }
-
-                // Scarica dal server le righe della pagina richiesta e aggiorna tabella e stato
-                async function caricaPagina(numeroPagina) {
-                    if (caricamentoInCorso) {
-                        return;
-                    }
-
-                    caricamentoInCorso = true;
-
-                    try {
-                        const response = await fetch(costruisciUrlPagina(numeroPagina), {
-                            headers: { "X-Requested-With": "XMLHttpRequest" }
-                        });
-
-                        if (!response.ok) {
-                            return;
-                        }
-
-                        const html = await response.text();
-
-                        // Estrae le righe e l'attributo data-total-pages dal <tbody> restituito dalla partial view
-                        const tempTable = document.createElement("table");
-                        tempTable.innerHTML = html.trim();
-                        const nuovoTbody = tempTable.querySelector("tbody");
-
-                        let nuovoTotale = totalePagine;
-
-                        if (nuovoTbody) {
-                            nuovoTotale = Math.max(1, parseInt(nuovoTbody.dataset.totalPages || "1", 10) || 1);
-                            contenitore.innerHTML = nuovoTbody.innerHTML;
-                            contenitore.dataset.totalPages = String(nuovoTotale);
-                            contenitore.dataset.currentPage = String(numeroPagina);
-                        } else {
-                            contenitore.innerHTML = html;
-                            nuovoTotale = Math.max(1, parseInt(contenitore.dataset.totalPages || "1", 10) || 1);
-                        }
-
-                        totalePagine = nuovoTotale;
-
-                        // Se il totale delle pagine è diminuito e la pagina corrente non esiste più, riparte da 1
-                        if (numeroPagina > totalePagine) {
-                            caricamentoInCorso = false;
-                            paginaCorrente = 1;
-                            return caricaPagina(1);
-                        }
-
-                        paginaCorrente = numeroPagina;
-                        aggiornaIndicatore();
-                        avviaTimerSeNecessario();
-                    } catch (errore) {
-                        console.error("Errore nel caricamento della pagina:", errore);
-                    } finally {
-                        caricamentoInCorso = false;
-                    }
-                }
-
-                // Avvio iniziale
-                aggiornaIndicatore();
-                avviaTimerSeNecessario();
-
-                return {
-                    // Ricarica la pagina corrente (usato da SignalR e dal controllo temporale ogni 60s)
-                    ricaricaDaSignalR: () => caricaPagina(paginaCorrente),
-                    ferma: fermaTimer
-                };
-            }
-
-            // Inizializza la paginazione automatica sulla Dashboard
-            const paginazione = gestisciPaginazioneAuto({
-                contenitoreRigheId: "righeEventi",
-                indicatoreId: "indicatorePagina",
-                urlBase: window.location.href,
-                paginaIniziale: @paginaIniziale,
-                totalePagineIniziale: @totalePagineIniziale,
-                intervalloMs: 10000
-            });
-
-            // Ricarica la pagina corrente mantenendo filtri e stato della paginazione
-            async function aggiornaEventi() {
-                if (paginazione) {
-                    await paginazione.ricaricaDaSignalR();
-                }
-            }
-
-            // Connessione all'Hub SignalR
+            // SignalR aggiorna la dashboard ricaricando la pagina corrente,
+            // senza cambiare pagina automaticamente e senza perdere i filtri.
             const connection = new signalR.HubConnectionBuilder()
                 .withUrl("/eventiHub")
                 .build();
 
-            // Aggiorna la tabella quando il server notifica una modifica agli eventi
-            connection.on("AggiornaEventi", aggiornaEventi);
+            connection.on("AggiornaEventi", () => window.location.reload());
 
             connection.start()
                 .then(() => console.log("Connessione SignalR stabilita!"))
-                .catch(err => console.error("Errore di connessione", err));
-
-            // Aggiornamento periodico ogni 60 secondi per riallineare i colori temporali delle righe (ritardo / imminente)
-            setInterval(() => {
-                aggiornaEventi()
-                    .catch(err => console.error("Errore aggiornamento automatico", err));
-            }, 60000);
+                .catch(err => console.error("Errore di connessione SignalR:", err));
     </script>
 
 </body>

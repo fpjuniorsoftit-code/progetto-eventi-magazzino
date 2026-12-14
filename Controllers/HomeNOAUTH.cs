@@ -35,9 +35,13 @@ namespace GestionEventiMagazzino.Controllers
                     .Include(e => e.descrizioneDettaglio) // Nuova relazione Descrizione.
                     .Include(e => e.vettoreDettaglio)// Nuova relazione Vettore.
                     .AsQueryable();
-
-                // Senza filtri attivi mostra la finestra standard: ieri, oggi e prossimi 5 giorni (7 giorni totali)
-                if (dataInizio == null && dataFine == null && string.IsNullOrWhiteSpace(stato) && string.IsNullOrWhiteSpace(username))
+            //filtro per eslcudere sempre gli eventi cancellati e mostra i conclusi che sono della giornata odierna.
+            if (string.IsNullOrWhiteSpace(stato)) //la if serve a mantenere la funzionalità del filtro per stato altrimenti non si vedrebbero i chiuso-cancellato con filtro attivo
+            {
+                query = query.Where(e => e.stato != "CANCELLATO" && (e.stato != "CHIUSO" || e.dataEvento == DateOnly.FromDateTime(DateTime.Today)));
+            }
+            // Senza filtri attivi mostra la finestra standard: ieri, oggi e prossimi 5 giorni (7 giorni totali)
+            if (dataInizio == null && dataFine == null && string.IsNullOrWhiteSpace(stato) && string.IsNullOrWhiteSpace(username))
                 {
                     query = query.Where(e => e.dataEvento >= ieri && e.dataEvento <= limite);
                 }

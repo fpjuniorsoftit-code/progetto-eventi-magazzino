@@ -1,5 +1,8 @@
 ﻿@model GestionEventiMagazzino.ViewModels.EventoCreateViewModel
-
+@{//verifico se l'utente è admin
+//server per decidere quali campi rendere modificabili
+    bool isAdmin = User.IsInRole("Admin");
+}
 @{
     ViewData["Title"] = "Modifica evento";
     Layout = null; // La pagina rimane autonoma, senza layout condiviso.
@@ -138,12 +141,14 @@
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
                 <!-- ASSEGNATARIO -->
+
                     <div class="mb-4">
+                      
                         <label asp-for="Username" class="form-label"></label>
 
                         <select asp-for="Username"
                         asp-items="ViewBag.Utenti"
-                            class="form-select">
+                            class="form-select" disabled="@(!isAdmin)">
                     <option value="">Seleziona operatore</option>
                     </select>
 
@@ -155,7 +160,10 @@
                     <div class="mb-3">
                     <label asp-for="NoteVisibili" class="form-label"></label>
 
-                <input asp-for="NoteVisibili" class="form-control" />
+                <input asp-for="NoteVisibili" class="form-control" disabled="@(!isAdmin)" />
+
+
+
 
                 <span asp-validation-for="NoteVisibili" class="text-danger"></span>
                 </div>
@@ -180,7 +188,7 @@
                     Il valore inviato al server è descrizioneID.
                 -->
                     <div class="mb-3">
-                <label asp-for="descrizioneID" class="form-label">
+                <label asp-for="descrizioneID" class="form-label" >
                         Descrizione evento
                 </label>
 
@@ -194,7 +202,7 @@
 
                 <select asp-for="descrizioneID"
                         asp-items="ViewBag.Descrizioni"
-                            class="form-select">
+                            class="form-select" disabled="@(!isAdmin)">
                     <option value="">Seleziona una descrizione</option>
                     </select>
 
@@ -218,7 +226,7 @@
 
                         <select asp-for="vettoreID"
                         asp-items="ViewBag.Vettori"
-                            class="form-select">
+                            class="form-select" disabled="@(!isAdmin)">
                     <option value="">Seleziona un vettore</option>
                         </select>
 
@@ -233,27 +241,27 @@
 
                         <input asp-for="DataEvento"
                                type="date"
-                               class="form-control" />
+                               class="form-control" disabled="@(!isAdmin)" />
 
                         <span asp-validation-for="DataEvento" class="text-danger"></span>
                         </div>
 
                     <div class="col-md-4 mb-3">
-                <label asp-for="OraInizio" class="form-label"></label>
+                <label asp-for="OraInizio" class="form-label" ></label>
 
                 <input asp-for="OraInizio"
                        type="time"
-                           class="form-control" />
+                           class="form-control" disabled="@(!isAdmin)" />
 
                     <span asp-validation-for="OraInizio" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-4 mb-3">
-                    <label asp-for="OraFine" class="form-label"></label>
+                    <label asp-for="OraFine" class="form-label" ></label>
 
                         <input asp-for="OraFine"
                        type="time"
-                       class="form-control" />
+                       class="form-control" disabled="@(!isAdmin)" />
 
                     <span asp-validation-for="OraFine" class="text-danger"></span>
                     </div>
@@ -262,11 +270,11 @@
 
                             <!-- NOTE INTERNE -->
                             <div class="mb-3">
-                            <label asp-for="Note" class="form-label"></label>
+                            <label asp-for="Note" class="form-label" disabled="@(!isAdmin)"></label>
 
                     <input asp-for="Note"
                                class="form-control"
-                           placeholder="Note visibili solo sul database" />
+                           placeholder="Note visibili solo sul database" disabled="@(!isAdmin)" />
 
                     <span asp-validation-for="Note" class="text-danger"></span>
                     </div>
@@ -276,9 +284,9 @@
 
                             <!-- Tipo di movimento: IN oppure OUT -->
                             <div class="col-md-6 mb-4">
-                        <label asp-for="TipoMovimento" class="form-label"></label>
+                        <label asp-for="TipoMovimento" class="form-label" ></label>
 
-                        <select asp-for="TipoMovimento" class="form-select">
+                        <select asp-for="TipoMovimento" class="form-select" disabled="@(!isAdmin)">
                     <option value="">Seleziona...</option>
                             <option value="IN">IN</option>
                 <option value="OUT">OUT</option>
@@ -306,13 +314,23 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
 
             <!-- Torna alla dashboard senza salvare le modifiche -->
+            @if(User.IsInRole("Admin"))
+            {
             <a asp-controller="Home"
            asp-action="Index"
            class="btn btn-outline-secondary">
         Annulla
                     </a>
-
-                    <!-- Invia le modifiche al Controller -->
+            }
+            else
+            {
+           <a asp-controller="HomeNOAUTH"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+           Annulla
+          </a>
+            }
+                            <!-- Invia le modifiche al Controller -->
     <button type="submit" class="btn btn-update">
     Salva modifiche
     </button>
